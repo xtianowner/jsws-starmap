@@ -1,0 +1,269 @@
+{
+  "nodes": [
+    {
+      "id": 3,
+      "name": "舒月舞",
+      "type": "person",
+      "importance": "major",
+      "value": 370,
+      "mentions": 72
+    },
+    {
+      "id": 5,
+      "name": "祝晓萱",
+      "type": "person",
+      "importance": "major",
+      "value": 246,
+      "mentions": 19
+    },
+    {
+      "id": 6,
+      "name": "曾俊",
+      "type": "person",
+      "importance": "major",
+      "value": 241,
+      "mentions": 26
+    },
+    {
+      "id": 7,
+      "name": "冷雪瞳",
+      "type": "person",
+      "importance": "major",
+      "value": 233,
+      "mentions": 34
+    },
+    {
+      "id": 8,
+      "name": "苏晓涵",
+      "type": "person",
+      "importance": "major",
+      "value": 190,
+      "mentions": 13
+    },
+    {
+      "id": 9,
+      "name": "张峰",
+      "type": "person",
+      "importance": "major",
+      "value": 173,
+      "mentions": 28
+    },
+    {
+      "id": 10,
+      "name": "吴子文",
+      "type": "person",
+      "importance": "major",
+      "value": 158,
+      "mentions": 20
+    },
+    {
+      "id": 11,
+      "name": "夏夜",
+      "type": "person",
+      "importance": "major",
+      "value": 144,
+      "mentions": 26
+    },
+    {
+      "id": 25,
+      "name": "祝晓松",
+      "type": "person",
+      "importance": "major",
+      "value": 54,
+      "mentions": 25
+    },
+    {
+      "id": 26,
+      "name": "韩非",
+      "type": "person",
+      "importance": "major",
+      "value": 46,
+      "mentions": 30
+    },
+    {
+      "id": 1,
+      "name": "夏新",
+      "type": "person",
+      "importance": "protagonist",
+      "value": 975,
+      "mentions": 99
+    }
+  ],
+  "links": [
+    {
+      "source": 1,
+      "target": 11,
+      "type": "亲属",
+      "desc": "夏新和夏夜是兄妹关系，夏夜是夏新的妹妹。",
+      "weight": 42
+    },
+    {
+      "source": 1,
+      "target": 3,
+      "type": "恋人",
+      "desc": "舒月舞是夏新的女友，文中互动亲密。",
+      "weight": 13
+    },
+    {
+      "source": 5,
+      "target": 3,
+      "type": "对手",
+      "desc": "祝晓萱说虐了舒月舞十多把，现在要打夏新。",
+      "weight": 1
+    },
+    {
+      "source": 1,
+      "target": 7,
+      "type": "室友",
+      "desc": "冷雪瞳住在夏新隔壁，两人一起吃饭，夏新照顾冷雪瞳，关系亲近。",
+      "weight": 55
+    },
+    {
+      "source": 25,
+      "target": 5,
+      "type": "亲属",
+      "desc": "祝晓松是祝晓萱的哥哥",
+      "weight": 10
+    },
+    {
+      "source": 3,
+      "target": 7,
+      "type": "对手",
+      "desc": "两人从进学校开始就有过多次摩擦，积怨已久，互相辱骂对方。",
+      "weight": 32
+    },
+    {
+      "source": 1,
+      "target": 26,
+      "type": "对手",
+      "desc": "两人在游戏中约战solo，互相视为竞争对手。",
+      "weight": 36
+    },
+    {
+      "source": 3,
+      "target": 26,
+      "type": "朋友",
+      "desc": "舒月舞和韩非是电竞圈内的朋友，多次在对话中提及对方，但无亲密或敌对关系。",
+      "weight": 24
+    },
+    {
+      "source": 1,
+      "target": 25,
+      "type": "队友",
+      "desc": "祝晓松是江南大学电竞队的队长，夏新是其队员，两人在游戏中配合并共同取得全国四强成绩。",
+      "weight": 30
+    },
+    {
+      "source": 7,
+      "target": 11,
+      "type": "其它",
+      "desc": "冷雪瞳和夏夜之间没有直接关系描述，仅通过夏新间接关联，且存在不对路的情况。",
+      "weight": 19
+    },
+    {
+      "source": 8,
+      "target": 1,
+      "type": "恋人",
+      "desc": "苏晓涵向夏新告白，说‘我们交往吧’，并等了他三年。",
+      "weight": 1
+    },
+    {
+      "source": 1,
+      "target": 5,
+      "type": "对手",
+      "desc": "夏新操控妖姬在游戏中压制祝晓萱的劫，导致祝晓萱委屈落泪。",
+      "weight": 1
+    },
+    {
+      "source": 1,
+      "target": 9,
+      "type": "队友",
+      "desc": "张峰和夏新是大学室友，一起打LOL游戏，张峰称夏新为老六，夏新是张峰的队友。",
+      "weight": 58
+    },
+    {
+      "source": 9,
+      "target": 6,
+      "type": "室友",
+      "desc": "两人是大学室友，同住一个寝室，经常一起打游戏。",
+      "weight": 46
+    },
+    {
+      "source": 9,
+      "target": 10,
+      "type": "队友",
+      "desc": "张峰和吴子文在同一局游戏中作为队友出现。",
+      "weight": 37
+    },
+    {
+      "source": 1,
+      "target": 10,
+      "type": "队友",
+      "desc": "夏新和吴子文是游戏中的队友，共同参与比赛。",
+      "weight": 46
+    },
+    {
+      "source": 1,
+      "target": 6,
+      "type": "队友",
+      "desc": "两人是大学室友，一起打游戏，曾俊称夏新为老六，夏新称曾俊为老三，关系融洽。",
+      "weight": 61
+    },
+    {
+      "source": 6,
+      "target": 3,
+      "type": "恋人",
+      "desc": "曾俊说‘都快有我家弱弱一半漂亮了’，弱弱指舒月舞。",
+      "weight": 1
+    },
+    {
+      "source": 3,
+      "target": 9,
+      "type": "朋友",
+      "desc": "张峰和舒月舞通过夏新间接联系，张峰等人议论舒月舞，舒月舞有事问张峰，表明是普通朋友关系。",
+      "weight": 15
+    },
+    {
+      "source": 3,
+      "target": 11,
+      "type": "其它",
+      "desc": "舒月舞和夏夜在文中没有直接关系，舒月舞是夏新的同学，夏夜是夏新的妹妹，两人通过夏新间接关联。",
+      "weight": 21
+    },
+    {
+      "source": 3,
+      "target": 8,
+      "type": "情敌",
+      "desc": "两人因夏新而产生情感竞争关系",
+      "weight": 13
+    },
+    {
+      "source": 26,
+      "target": 8,
+      "type": "同学",
+      "desc": "韩非和苏晓涵被夏新介绍为同学关系。",
+      "weight": 8
+    },
+    {
+      "source": 9,
+      "target": 25,
+      "type": "队友",
+      "desc": "张峰和祝晓松在比赛中配合，祝晓松反蹲张峰，两人是同一队伍的队友。",
+      "weight": 13
+    },
+    {
+      "source": 9,
+      "target": 5,
+      "type": "朋友",
+      "desc": "张峰和祝晓萱在对话中，祝晓萱表示要给张峰介绍女生，表明两人是朋友关系。",
+      "weight": 13
+    },
+    {
+      "source": 6,
+      "target": 10,
+      "type": "队友",
+      "desc": "曾俊和吴子文在同一队伍中，共同参与比赛。",
+      "weight": 41
+    }
+  ]
+}

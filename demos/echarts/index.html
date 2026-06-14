@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apache ECharts · 绝世无双 · 核心关系图谱</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg-0: #0c0e14;
+    --bg-1: #12151f;
+    --bg-2: #171b27;
+    --line: #232838;
+    --txt-0: #e6e8ef;
+    --txt-1: #9aa1b4;
+    --txt-2: #646b80;
+    --gold: #c9a35a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background:
+      radial-gradient(1200px 600px at 78% -8%, rgba(120,90,210,0.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 110%, rgba(60,120,170,0.10), transparent 60%),
+      var(--bg-0);
+    color: var(--txt-0);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+
+  header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 26px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(20,23,33,0.92), rgba(12,14,20,0.55));
+    backdrop-filter: blur(6px);
+  }
+  .brand {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .brand .lib {
+    font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--gold); font-weight: 600;
+  }
+  .brand .title {
+    font-size: 20px; font-weight: 700; letter-spacing: 1px;
+    color: var(--txt-0);
+  }
+  .brand .title small { color: var(--txt-2); font-weight: 400; font-size: 14px; margin-left: 6px; }
+
+  .legend {
+    margin-left: auto;
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    max-width: 62%;
+  }
+  .legend .grp-label { font-size: 11px; color: var(--txt-2); letter-spacing: 1px; margin-right: 2px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--txt-1);
+    padding: 3px 9px; border: 1px solid var(--line); border-radius: 20px;
+    background: rgba(255,255,255,0.015);
+    user-select: none;
+  }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px rgba(0,0,0,0.4); }
+  .chip .bar { width: 14px; height: 0; border-top-width: 3px; border-top-style: solid; border-radius: 2px; }
+
+  main { position: relative; flex: 1 1 auto; min-height: 0; height: calc(100vh - 64px); }
+  #chart { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* info panel */
+  #info {
+    position: absolute; top: 16px; left: 16px; width: 300px;
+    background: linear-gradient(180deg, rgba(23,27,39,0.96), rgba(16,19,28,0.96));
+    border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    padding: 16px 16px 14px;
+    opacity: 0; transform: translateY(-6px); pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 5;
+  }
+  #info.show { opacity: 1; transform: translateY(0); }
+  #info .ihead { display: flex; align-items: baseline; gap: 10px; }
+  #info .iname { font-size: 19px; font-weight: 700; }
+  #info .itag {
+    font-size: 11px; padding: 2px 8px; border-radius: 12px;
+    border: 1px solid var(--line); color: var(--txt-1);
+  }
+  #info .istats { display: flex; gap: 18px; margin: 12px 0 6px; }
+  #info .istat .k { font-size: 11px; color: var(--txt-2); }
+  #info .istat .v { font-size: 18px; font-weight: 700; color: var(--gold); }
+  #info .rel-title {
+    font-size: 11px; color: var(--txt-2); letter-spacing: 1px;
+    margin: 12px 0 8px; border-top: 1px solid var(--line); padding-top: 10px;
+  }
+  #info .rels { max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  #info .rels::-webkit-scrollbar { width: 6px; }
+  #info .rels::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .rel {
+    background: rgba(255,255,255,0.02); border: 1px solid var(--line);
+    border-left-width: 3px; border-radius: 8px; padding: 7px 9px;
+  }
+  .rel .rhead { display: flex; align-items: center; gap: 7px; }
+  .rel .rtype {
+    font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px;
+    color: #0c0e14;
+  }
+  .rel .rwho { font-size: 13px; color: var(--txt-0); font-weight: 600; }
+  .rel .rdesc { font-size: 11.5px; color: var(--txt-1); margin-top: 4px; line-height: 1.5; }
+  #info .hint { font-size: 11px; color: var(--txt-2); margin-top: 10px; }
+
+  .corner {
+    position: absolute; bottom: 12px; right: 16px; z-index: 4;
+    font-size: 11px; color: var(--txt-2); letter-spacing: .5px;
+  }
+  .corner b { color: var(--txt-1); }
+
+  #err {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    color: #e07a7a; font-size: 14px; padding: 30px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="lib">Apache ECharts 5 · Graph / Force</span>
+      <span class="title">绝世无双 · 核心关系图谱 <small>11 人物 · 25 关系</small></span>
+    </div>
+    <div class="legend" id="legend"></div>
+  </header>
+  <main>
+    <div id="chart"></div>
+    <div id="info"></div>
+    <div class="corner">滚轮缩放 · 拖拽平移 · <b>点击节点</b>看档案 · 悬停边看关系</div>
+    <div id="err"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  // ---- 配色：节点按 type 分色（categories）；边按关系类型分色 ----
+  var TYPE_COLOR = {
+    person:  { c: '#6f8fe0', label: '人物' },
+    org:     { c: '#7ec9a6', label: '组织' },
+    place:   { c: '#d9a05b', label: '地点' },
+    item:    { c: '#c98fd0', label: '物品' },
+    concept: { c: '#d07a7a', label: '概念' }
+  };
+  var PROTA_COLOR = '#e8c06a';   // 主角专属金色
+
+  var REL_COLOR = {
+    '恋人': '#e36f8e',
+    '情敌': '#d8607a',
+    '亲属': '#e0a85a',
+    '室友': '#62c39a',
+    '队友': '#5fa8e0',
+    '同学': '#8a9bd6',
+    '朋友': '#7fcbc4',
+    '对手': '#d4655a',
+    '其它': '#6b7186'
+  };
+  function relColor(t) { return REL_COLOR[t] || REL_COLOR['其它']; }
+
+  var chartEl = document.getElementById('chart');
+
+  // 若容器尚无高度（极端 flex 时序），兜底给一个像素高度，避免 ECharts 初始化成 0 高度
+  function ensureSize() {
+    if (chartEl.clientHeight < 2) {
+      chartEl.style.height = (window.innerHeight - 64) + 'px';
+    }
+  }
+  ensureSize();
+
+  var chart = echarts.init(chartEl, null, { renderer: 'canvas' });
+
+  function fail(msg) {
+    var e = document.getElementById('err');
+    e.style.display = 'flex';
+    e.textContent = '加载失败：' + msg;
+  }
+
+  fetch('./demo_data.json')
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) { render(data); })
+    .catch(function (e) { fail(e.message); });
+
+  function render(data) {
+    var nodes = data.nodes, links = data.links;
+
+    var byId = {};
+    nodes.forEach(function (n) { byId[n.id] = n; });
+
+    // sqrt 缩放节点尺寸
+    var maxV = Math.max.apply(null, nodes.map(function (n) { return n.value || 1; }));
+    function sizeOf(v) {
+      var s = Math.sqrt((v || 1) / maxV);     // 0..1
+      return 22 + s * 56;                       // 22..78
+    }
+
+    // categories：按出现过的 type 建分类（用于内置图例与分色）
+    var typesPresent = [];
+    nodes.forEach(function (n) { if (typesPresent.indexOf(n.type) < 0) typesPresent.push(n.type); });
+    var categories = typesPresent.map(function (t) {
+      var d = TYPE_COLOR[t] || { c: '#888', label: t };
+      return { name: d.label, itemStyle: { color: d.c } };
+    });
+    var catIndex = {};
+    typesPresent.forEach(function (t, i) { catIndex[t] = i; });
+
+    // 节点的关系索引（双向）
+    var relOf = {};
+    nodes.forEach(function (n) { relOf[n.id] = []; });
+    links.forEach(function (l) {
+      relOf[l.source].push({ other: l.target, type: l.type, desc: l.desc, weight: l.weight });
+      relOf[l.target].push({ other: l.source, type: l.type, desc: l.desc, weight: l.weight });
+    });
+
+    // 预置初始坐标：主角居中，其余沿圆环散开。
+    // 目的：避免依赖 force 动画首帧才铺开（无头/慢机型下力导可能未充分迭代导致节点重叠不可见），
+    // 同时让 force 仍可在此基础上继续微调（layoutAnimation 仍开启）。
+    var others = nodes.filter(function (n) { return n.importance !== 'protagonist'; });
+    var ringR = 260;
+    var posIndex = {};
+    others.forEach(function (n, i) {
+      var ang = (i / others.length) * Math.PI * 2 - Math.PI / 2;
+      posIndex[n.id] = { x: Math.cos(ang) * ringR, y: Math.sin(ang) * ringR };
+    });
+    nodes.forEach(function (n) {
+      if (n.importance === 'protagonist') posIndex[n.id] = { x: 0, y: 0 };
+    });
+
+    var seriesNodes = nodes.map(function (n) {
+      var isProta = n.importance === 'protagonist';
+      var base = (TYPE_COLOR[n.type] || { c: '#888' }).c;
+      var sz = sizeOf(n.value) * (isProta ? 1.28 : 1);
+      var pos = posIndex[n.id] || { x: 0, y: 0 };
+      return {
+        id: String(n.id),
+        name: n.name,
+        value: n.value,
+        x: pos.x,
+        y: pos.y,
+        symbolSize: sz,
+        category: catIndex[n.type],
+        _type: n.type,
+        _imp: n.importance,
+        _mentions: n.mentions,
+        itemStyle: isProta ? {
+          color: {
+            type: 'radial', x: 0.5, y: 0.42, r: 0.62,
+            colorStops: [
+              { offset: 0, color: '#fff0c8' },
+              { offset: 0.45, color: PROTA_COLOR },
+              { offset: 1, color: '#b8893a' }
+            ]
+          },
+          borderColor: '#fff4d6',
+          borderWidth: 3,
+          shadowColor: 'rgba(232,192,106,0.85)',
+          shadowBlur: 28
+        } : {
+          color: base,
+          borderColor: 'rgba(255,255,255,0.18)',
+          borderWidth: 1,
+          shadowColor: 'rgba(0,0,0,0.45)',
+          shadowBlur: 10
+        },
+        label: {
+          show: true,
+          position: 'inside',
+          color: isProta ? '#3a2c08' : '#f2f4fb',
+          fontWeight: isProta ? 800 : 600,
+          fontSize: isProta ? 16 : (sz > 44 ? 14 : 12),
+          fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif',
+          textShadowColor: 'rgba(0,0,0,0.55)',
+          textShadowBlur: isProta ? 0 : 4
+        }
+      };
+    });
+
+    var seriesLinks = links.map(function (l) {
+      var col = relColor(l.type);
+      return {
+        source: String(l.source),
+        target: String(l.target),
+        _type: l.type,
+        _desc: l.desc,
+        value: l.type,
+        lineStyle: {
+          color: col,
+          width: 1 + Math.sqrt(l.weight) * 0.9,   // 按 weight 调粗细
+          opacity: 0.5 + Math.min(0.4, l.weight / 150),
+          curveness: 0.12
+        },
+        emphasis: {
+          lineStyle: { width: 2 + Math.sqrt(l.weight) * 1.2, opacity: 1, shadowColor: col, shadowBlur: 12 }
+        }
+      };
+    });
+
+    var option = {
+      backgroundColor: 'transparent',
+      tooltip: {
+        backgroundColor: 'rgba(16,19,28,0.96)',
+        borderColor: '#2a3040',
+        borderWidth: 1,
+        padding: [10, 12],
+        textStyle: { color: '#e6e8ef', fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif' },
+        extraCssText: 'box-shadow:0 10px 30px rgba(0,0,0,0.55);border-radius:10px;max-width:300px;',
+        formatter: function (p) {
+          if (p.dataType === 'edge') {
+            var s = byId[+p.data.source], t = byId[+p.data.target];
+            var c = relColor(p.data._type);
+            return '<div style="font-weight:700;margin-bottom:4px;">'
+              + (s ? s.name : p.data.source) + '  <span style="color:#646b80">—</span>  '
+              + (t ? t.name : p.data.target) + '</div>'
+              + '<div style="margin-bottom:5px;"><span style="display:inline-block;padding:1px 8px;border-radius:10px;background:'
+              + c + ';color:#0c0e14;font-weight:700;font-size:12px;">关系 · ' + p.data._type + '</span></div>'
+              + '<div style="color:#9aa1b4;font-size:12px;line-height:1.55;">' + p.data._desc + '</div>';
+          }
+          var d = p.data;
+          var typeLabel = (TYPE_COLOR[d._type] || {}).label || d._type;
+          var impLabel = d._imp === 'protagonist' ? '主角' : (d._imp === 'major' ? '主要' : '次要');
+          return '<div style="font-weight:700;font-size:15px;margin-bottom:5px;">' + d.name
+            + ' <span style="color:#646b80;font-weight:400;font-size:12px;">' + typeLabel + ' · ' + impLabel + '</span></div>'
+            + '<div style="color:#9aa1b4;font-size:12px;">台词数 <b style="color:#c9a35a">' + d.value
+            + '</b> &nbsp;·&nbsp; 提及 <b style="color:#c9a35a">' + d._mentions + '</b></div>'
+            + '<div style="color:#646b80;font-size:11px;margin-top:5px;">点击查看完整关系档案</div>';
+        }
+      },
+      legend: [{ show: false }],
+      animationDuration: 900,
+      animationEasingUpdate: 'quinticInOut',
+      series: [{
+        type: 'graph',
+        layout: 'force',
+        roam: true,
+        draggable: true,
+        focusNodeAdjacency: true,
+        categories: categories,
+        data: seriesNodes,
+        links: seriesLinks,
+        // 边关系类型标签：默认半透明显示，强调时高亮
+        edgeLabel: {
+          show: true,
+          formatter: function (p) { return p.data._type; },
+          color: '#cfd4e2',
+          fontSize: 11,
+          fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif',
+          backgroundColor: 'rgba(12,14,20,0.55)',
+          padding: [2, 5],
+          borderRadius: 4
+        },
+        labelLayout: { hideOverlap: false },
+        emphasis: {
+          focus: 'adjacency',
+          scale: 1.05,
+          label: { fontSize: 15 },
+          edgeLabel: { color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.7)' }
+        },
+        lineStyle: { color: 'source', curveness: 0.12 },
+        force: {
+          repulsion: 720,
+          gravity: 0.06,
+          edgeLength: [70, 170],
+          friction: 0.14,
+          layoutAnimation: true
+        },
+        zoom: 1.05,
+        scaleLimit: { min: 0.4, max: 4 }
+      }]
+    };
+
+    chart.setOption(option);
+
+    // 数据加载后强制按当前容器尺寸重绘，修复初始化时容器高度为 0 导致的空白
+    ensureSize();
+    chart.resize();
+    // 下一帧再 resize 一次，覆盖字体/布局异步生效后的尺寸抖动
+    requestAnimationFrame(function () { ensureSize(); chart.resize(); });
+
+    // ---- 图例（自绘，含类型色 + 关系色）----
+    buildLegend(typesPresent);
+
+    // ---- 点击节点 → 信息面板 ----
+    var info = document.getElementById('info');
+    chart.on('click', function (p) {
+      if (p.dataType === 'node') {
+        showInfo(byId[+p.data.id], relOf, byId);
+      }
+    });
+    // 点击空白处关闭
+    chart.getZr().on('click', function (e) {
+      if (!e.target) { info.classList.remove('show'); }
+    });
+
+    function showInfo(node, relOf, byId) {
+      if (!node) return;
+      var typeLabel = (TYPE_COLOR[node.type] || {}).label || node.type;
+      var impLabel = node.importance === 'protagonist' ? '主角' : (node.importance === 'major' ? '主要角色' : '次要角色');
+      var rels = (relOf[node.id] || []).slice().sort(function (a, b) { return b.weight - a.weight; });
+
+      var html = ''
+        + '<div class="ihead"><span class="iname">' + node.name + '</span>'
+        + '<span class="itag">' + typeLabel + ' · ' + impLabel + '</span></div>'
+        + '<div class="istats">'
+        +   '<div class="istat"><div class="k">台词数</div><div class="v">' + node.value + '</div></div>'
+        +   '<div class="istat"><div class="k">提及次数</div><div class="v">' + node.mentions + '</div></div>'
+        +   '<div class="istat"><div class="k">关系数</div><div class="v">' + rels.length + '</div></div>'
+        + '</div>'
+        + '<div class="rel-title">关系档案（' + rels.length + '）</div>'
+        + '<div class="rels">';
+
+      rels.forEach(function (r) {
+        var other = byId[r.other];
+        var c = relColor(r.type);
+        html += '<div class="rel" style="border-left-color:' + c + '">'
+          + '<div class="rhead"><span class="rtype" style="background:' + c + '">' + r.type + '</span>'
+          + '<span class="rwho">' + (other ? other.name : r.other) + '</span></div>'
+          + '<div class="rdesc">' + r.desc + '</div></div>';
+      });
+
+      html += '</div><div class="hint">点击其他节点切换 · 点击空白处关闭</div>';
+      info.innerHTML = html;
+      info.classList.add('show');
+    }
+
+    function buildLegend(types) {
+      var el = document.getElementById('legend');
+      var parts = [];
+      parts.push('<span class="grp-label">类型</span>');
+      // 主角 chip
+      parts.push('<span class="chip"><span class="dot" style="background:' + PROTA_COLOR
+        + ';box-shadow:0 0 8px ' + PROTA_COLOR + '"></span>主角 · 夏新</span>');
+      types.forEach(function (t) {
+        var d = TYPE_COLOR[t] || { c: '#888', label: t };
+        parts.push('<span class="chip"><span class="dot" style="background:' + d.c + '"></span>' + d.label + '</span>');
+      });
+      parts.push('<span class="grp-label" style="margin-left:8px">关系</span>');
+      var relOrder = ['恋人', '情敌', '亲属', '室友', '队友', '同学', '朋友', '对手', '其它'];
+      relOrder.forEach(function (t) {
+        parts.push('<span class="chip"><span class="bar" style="border-top-color:' + REL_COLOR[t] + '"></span>' + t + '</span>');
+      });
+      el.innerHTML = parts.join('');
+    }
+  }
+
+  window.addEventListener('resize', function () { chart.resize(); });
+})();
+</script>
+</body>
+</html>

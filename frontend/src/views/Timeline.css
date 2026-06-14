@@ -1,0 +1,557 @@
+/* ─── Timeline.css ── 编年史时间线 ─────────────────────────── */
+
+/* ── 根容器 ── */
+.tl-root {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 顶部控制栏 ── */
+.tl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-panel) 80%, transparent 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px 12px;
+  backdrop-filter: blur(8px);
+}
+
+.tl-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tl-logo {
+  font-size: 22px;
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan);
+  line-height: 1;
+}
+
+.tl-heading {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tl-arc-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 10px;
+}
+
+/* ── 卷篇标签 ── */
+.tl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tl-arc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tl-arc-tab {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.tl-arc-tab:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(106, 224, 255, 0.08);
+}
+
+.tl-arc-tab.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(106, 224, 255, 0.12);
+  box-shadow: 0 0 8px rgba(106, 224, 255, 0.2);
+}
+
+/* ── 角色过滤 ── */
+.tl-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tl-filter-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.tl-select {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  padding: 4px 10px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease;
+  max-width: 200px;
+}
+
+.tl-select:focus,
+.tl-select:hover {
+  border-color: var(--cyan);
+}
+
+.tl-clear-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tl-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: #ef4444;
+}
+
+/* ── 主体时间线区 ── */
+.tl-body {
+  flex: 1;
+  padding: 24px 24px 80px;
+  position: relative;
+}
+
+/* ── 卷篇大标题横幅 ── */
+.tl-arc-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 0 8px;
+}
+
+.tl-arc-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan) 40%, transparent);
+  opacity: 0.4;
+}
+
+.tl-arc-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.tl-arc-name {
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+  text-shadow: 0 0 12px rgba(106, 224, 255, 0.5);
+}
+
+.tl-arc-range {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+/* ── 状态提示 ── */
+.tl-error {
+  text-align: center;
+  color: #ef4444;
+  padding: 24px;
+  font-size: 13px;
+}
+
+.tl-empty {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 60px 24px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+/* ── 加载动画 ── */
+.tl-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 60px 24px;
+}
+
+.tl-loading-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: tl-pulse 1.2s ease-in-out infinite;
+  box-shadow: 0 0 6px var(--cyan);
+}
+
+.tl-loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.tl-loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes tl-pulse {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.tl-loading-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  margin-left: 4px;
+}
+
+/* ── 时间线轨道 ── */
+.tl-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 40px;
+}
+
+/* 竖向脊柱线 */
+.tl-spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--cyan) 5%,
+    rgba(106, 224, 255, 0.3) 50%,
+    var(--cyan) 95%,
+    transparent 100%
+  );
+  opacity: 0.25;
+  z-index: 0;
+}
+
+/* ── 事件行 ── */
+.tl-event {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin-bottom: 20px;
+  z-index: 1;
+}
+
+/* 左侧事件 */
+.tl-event--left {
+  flex-direction: row;
+  padding-right: calc(50% + 8px);
+}
+
+.tl-event--left .tl-node-wrap {
+  order: 2;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+}
+
+.tl-event--left .tl-card {
+  margin-right: 40px;
+  text-align: right;
+}
+
+.tl-event--left .tl-participants {
+  justify-content: flex-end;
+}
+
+.tl-event--left .tl-card-header {
+  flex-direction: row-reverse;
+}
+
+/* 右侧事件 */
+.tl-event--right {
+  flex-direction: row;
+  padding-left: calc(50% + 8px);
+}
+
+.tl-event--right .tl-node-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+}
+
+.tl-event--right .tl-card {
+  margin-left: 40px;
+}
+
+/* ── 节点 ── */
+.tl-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  z-index: 2;
+}
+
+.tl-connector {
+  width: 2px;
+  height: 10px;
+  background: var(--line);
+}
+
+.tl-node {
+  width: 56px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid var(--cyan);
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s ease;
+}
+
+.tl-chapter {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ── 事件卡片 ── */
+.tl-card {
+  flex: 1;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tl-card:hover {
+  border-color: var(--type-color, var(--cyan));
+}
+
+/* 高优先级顶部光效 */
+.tl-card-glow-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 8px 8px 0 0;
+}
+
+/* ── 高优先级事件增强 ── */
+.tl-event--high .tl-card {
+  border-color: var(--type-color, var(--cyan));
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-elev));
+}
+
+.tl-event--high .tl-node {
+  width: 64px;
+  height: 32px;
+}
+
+.tl-event--high .tl-chapter {
+  color: var(--text);
+}
+
+/* ── 卡片内部 ── */
+.tl-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tl-type-badge {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.tl-importance-star {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  animation: tl-star-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tl-star-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; text-shadow: 0 0 8px currentColor; }
+}
+
+.tl-card-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.tl-event--high .tl-card-title {
+  font-size: 14px;
+}
+
+.tl-card-summary {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+
+/* ── 参与者标签 ── */
+.tl-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tl-participant {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ── 时间线末尾 ── */
+.tl-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.tl-end-node {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan), 0 0 4px var(--cyan);
+  animation: tl-pulse 2.4s ease-in-out infinite;
+}
+
+.tl-end-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+/* ── 响应式：窄屏单栏 ── */
+@media (max-width: 768px) {
+  .tl-spine {
+    left: 28px;
+    transform: none;
+  }
+
+  .tl-event--left,
+  .tl-event--right {
+    flex-direction: column;
+    padding-left: 64px;
+    padding-right: 0;
+  }
+
+  .tl-event--left .tl-node-wrap,
+  .tl-event--right .tl-node-wrap {
+    left: 0;
+    transform: none;
+    position: absolute;
+    top: 0;
+  }
+
+  .tl-event--left .tl-card {
+    margin-right: 0;
+    text-align: left;
+  }
+
+  .tl-event--left .tl-card-header {
+    flex-direction: row;
+  }
+
+  .tl-event--left .tl-participants {
+    justify-content: flex-start;
+  }
+
+  .tl-event--right .tl-card {
+    margin-left: 0;
+  }
+
+  .tl-arc-tabs {
+    gap: 4px;
+  }
+
+  .tl-arc-tab {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+
+  .tl-heading {
+    font-size: 14px;
+  }
+
+  .tl-end {
+    align-items: flex-start;
+    padding-left: 22px;
+  }
+}
+
+/* Phase-2 精炼：焦点环 / 动效收敛 */
+.tl-arc-tab:focus-visible, .tl-clear-btn:focus-visible, .tl-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .tl-arc-tab, .tl-clear-btn, .tl-select, .tl-card { transition: none; }
+}

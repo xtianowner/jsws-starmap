@@ -1,0 +1,464 @@
+/* Search.css — 全局检索版块 */
+
+.search-root {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 64px;
+}
+
+/* ---- 标题区 ---- */
+.search-header {
+  text-align: center;
+  margin-bottom: 36px;
+  position: relative;
+  z-index: 1;
+}
+
+.search-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(106, 224, 255, 0.5);
+  margin: 0 0 6px;
+}
+
+.search-subtitle {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+
+/* ---- 搜索框 ---- */
+.search-bar-wrap {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 28px;
+}
+
+.search-bar-inner {
+  display: flex;
+  align-items: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--cyan);
+  border-radius: 4px;
+  box-shadow: 0 0 20px rgba(106, 224, 255, 0.12), inset 0 0 12px rgba(106, 224, 255, 0.04);
+  transition: box-shadow 0.2s;
+}
+
+.search-bar-inner:focus-within {
+  box-shadow: 0 0 32px rgba(106, 224, 255, 0.25), inset 0 0 16px rgba(106, 224, 255, 0.07);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  padding: 0 16px;
+  color: var(--cyan);
+  opacity: 0.7;
+  font-size: 16px;
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 1px;
+  padding: 14px 0;
+  caret-color: var(--cyan);
+}
+
+.search-input::placeholder {
+  color: var(--text-dim);
+  opacity: 0.7;
+}
+
+.search-kbd {
+  flex-shrink: 0;
+  padding: 0 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  border-left: 1px solid var(--line);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 1px;
+}
+
+.search-clear-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0 12px;
+  font-size: 16px;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.search-clear-btn:hover {
+  color: var(--magenta);
+}
+
+/* ---- 示例查询 ---- */
+.search-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.search-examples-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  width: 100%;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.example-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.example-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(106, 224, 255, 0.06);
+  box-shadow: 0 0 8px rgba(106, 224, 255, 0.15);
+}
+
+/* ---- 加载 / 错误 ---- */
+.search-loading {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  text-align: center;
+  padding: 32px 0;
+  opacity: 0.8;
+  animation: pulse-dim 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-dim {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.search-error {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--magenta);
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* ---- 结果容器 ---- */
+.search-results {
+  width: 100%;
+  max-width: 900px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---- 段落标题 ---- */
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.section-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+  background: rgba(106, 224, 255, 0.1);
+  border: 1px solid rgba(106, 224, 255, 0.25);
+  border-radius: 2px;
+  padding: 1px 7px;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---- 实体卡片网格 ---- */
+.entity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.entity-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.entity-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--card-accent, var(--cyan));
+  opacity: 0.7;
+}
+
+.entity-card:hover {
+  border-color: var(--card-accent, var(--cyan));
+  background: var(--bg-elev);
+  box-shadow: 0 0 14px rgba(106, 224, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.entity-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entity-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  word-break: break-all;
+}
+
+.entity-badge {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
+
+.entity-meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.imp-protagonist { color: var(--gold); }
+.imp-major       { color: var(--cyan); }
+.imp-minor       { color: var(--text-dim); }
+.imp-mentioned   { color: rgba(107, 128, 165, 0.6); }
+
+/* ---- 语义片段 ---- */
+.semantic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.semantic-item {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: border-color 0.15s;
+}
+
+.semantic-item:hover {
+  border-color: rgba(232, 121, 249, 0.3);
+}
+
+.semantic-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 52px;
+}
+
+.semantic-chapter {
+  font-family: var(--display);
+  font-size: 10px;
+  color: var(--magenta);
+  letter-spacing: 1px;
+}
+
+.semantic-score-bar-wrap {
+  width: 40px;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.semantic-score-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--magenta), var(--cyan));
+  border-radius: 2px;
+}
+
+.semantic-score-val {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.semantic-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* ---- 语义未上线提示 ---- */
+.semantic-offline {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+/* ---- 空结果 ---- */
+.search-empty-result {
+  text-align: center;
+  padding: 32px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+/* ---- 无结果空状态 ---- */
+.search-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.search-idle-icon {
+  font-size: 40px;
+  opacity: 0.15;
+}
+
+.search-idle-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+/* ---- 实体类型筛选 chips ---- */
+.entity-type-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.type-chip {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.type-chip:hover {
+  background: rgba(106, 224, 255, 0.06);
+  border-color: var(--text-dim);
+}
+
+.type-chip--active {
+  background: rgba(128, 144, 168, 0.12);
+  font-weight: 600;
+}
+
+.type-chip-count {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+/* Phase-2 精炼：焦点环 / 动效收敛 */
+.entity-card:focus-visible { outline: 2px solid var(--card-accent, var(--cyan)); outline-offset: 3px; }
+.example-btn:focus-visible, .search-clear-btn:focus-visible, .type-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .entity-card, .example-btn, .search-clear-btn, .type-chip, .semantic-item { transition: none; }
+}

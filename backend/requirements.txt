@@ -1,0 +1,11 @@
+# jsws 后端 API（conda base / Python 3.13）
+# 启动：cd backend && uvicorn jsws.api.app:app --port 8000
+fastapi==0.135.2
+uvicorn[standard]==0.42.0
+pydantic>=2
+python-dotenv>=1.0
+
+# 运行期 LLM（角色对话 / 世界问答 / 查询扩写）依赖本仓 vendored 的统一模型客户端：
+#   pip install -e vendor/ai_model_client
+# 它会带上自身依赖 openai / anthropic / pyyaml。
+# 未安装时 API 仍可正常启动，仅 /ask、角色对话端点在被调用时报缺失。

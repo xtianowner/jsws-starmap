@@ -1,0 +1,654 @@
+/* Codex.css — 人物图鉴版块样式 */
+
+/* ── 根容器 ── */
+.codex-root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── 顶栏 ── */
+.codex-header {
+  flex: 0 0 auto;
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10,15,30,0.98) 0%, rgba(5,6,15,0.92) 100%);
+  backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 10;
+}
+
+.codex-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.codex-title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(106,224,255,0.5), 0 0 40px rgba(106,224,255,0.2);
+  margin: 0;
+  line-height: 1;
+}
+
+.codex-subtitle {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.codex-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* importance 筛选按钮组 */
+.codex-filter-group {
+  display: flex;
+  gap: 6px;
+}
+
+.codex-filter-btn {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  padding: 5px 13px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-transform: uppercase;
+}
+
+.codex-filter-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(106,224,255,0.06);
+}
+
+.codex-filter-btn.active {
+  border-color: var(--cyan);
+  color: var(--bg);
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(106,224,255,0.4);
+}
+
+.codex-filter-btn.active-protagonist {
+  border-color: var(--gold);
+  color: var(--bg);
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(255,216,107,0.5);
+}
+
+.codex-filter-btn.active-minor {
+  border-color: var(--magenta);
+  color: var(--bg);
+  background: var(--magenta);
+  box-shadow: 0 0 10px rgba(232,121,249,0.4);
+}
+
+/* 搜索框 */
+.codex-search {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.18s;
+}
+
+.codex-search::placeholder {
+  color: var(--text-dim);
+}
+
+.codex-search:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(106,224,255,0.1);
+}
+
+.codex-count {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── 主体区：卡片网格 + 详情面板 ── */
+.codex-body {
+  flex: 1 1 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 滚动卡片区 */
+.codex-grid-wrap {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 20px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.codex-grid-wrap::-webkit-scrollbar {
+  width: 4px;
+}
+.codex-grid-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+.codex-grid-wrap::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 2px;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+/* ── 人物卡 ── */
+.codex-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px 14px 14px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.codex-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--line));
+  opacity: 0.7;
+  transition: opacity 0.18s;
+}
+
+.codex-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 0 0 1px var(--card-accent, var(--cyan));
+}
+
+.codex-card:hover::before {
+  opacity: 1;
+}
+
+.codex-card.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan), 0 0 18px rgba(106,224,255,0.15);
+}
+
+/* 主角卡特殊样式 */
+.codex-card.protagonist {
+  --card-accent: var(--gold);
+  border-color: rgba(255,216,107,0.35);
+  background: linear-gradient(135deg, rgba(255,216,107,0.04) 0%, var(--bg-panel) 60%);
+}
+
+.codex-card.protagonist:hover {
+  box-shadow: 0 6px 30px rgba(0,0,0,0.5), 0 0 0 1px var(--gold), 0 0 24px rgba(255,216,107,0.2);
+}
+
+.codex-card.protagonist.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 20px rgba(255,216,107,0.25);
+}
+
+/* 卡片名字 */
+.codex-card-name {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 8px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.codex-card.protagonist .codex-card-name {
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255,216,107,0.4);
+}
+
+/* 重要度徽标 */
+.codex-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.codex-badge.protagonist {
+  background: rgba(255,216,107,0.15);
+  color: var(--gold);
+  border: 1px solid rgba(255,216,107,0.4);
+}
+
+.codex-badge.major {
+  background: rgba(106,224,255,0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(106,224,255,0.3);
+}
+
+.codex-badge.minor {
+  background: rgba(232,121,249,0.08);
+  color: var(--magenta);
+  border: 1px solid rgba(232,121,249,0.25);
+}
+
+/* 数据行 */
+.codex-card-stats {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.codex-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.codex-stat-val {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.codex-stat-lbl {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* 辉光指示条（mentions 可视化） */
+.codex-glow-bar {
+  height: 2px;
+  border-radius: 1px;
+  margin-bottom: 10px;
+  background: var(--glow-color, rgba(106,224,255,0.3));
+  box-shadow: 0 0 6px var(--glow-color, rgba(106,224,255,0.3));
+  transition: width 0.4s ease;
+}
+
+/* 性格摘要 */
+.codex-card-personality {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.codex-card-no-personality {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: rgba(107,128,165,0.5);
+  letter-spacing: 0.1em;
+  font-style: italic;
+}
+
+/* 空态 */
+.codex-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  gap: 10px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+/* ── 详情面板 ── */
+.codex-detail-panel {
+  width: 380px;
+  flex: 0 0 380px;
+  border-left: 1px solid var(--line);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideInRight 0.22s ease;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.codex-detail-header {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(17,26,44,1) 0%, var(--bg-panel) 100%);
+}
+
+.codex-detail-title-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.codex-detail-name {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.codex-detail-name.protagonist {
+  color: var(--gold);
+  text-shadow: 0 0 16px rgba(255,216,107,0.5);
+}
+
+.codex-detail-aliases {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.codex-detail-close {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 1rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex: 0 0 auto;
+}
+
+.codex-detail-close:hover {
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+
+.codex-detail-scroll {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.codex-detail-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+.codex-detail-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+
+/* 详情 section */
+.codex-detail-section {
+  margin-bottom: 20px;
+}
+
+.codex-detail-section-title {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.codex-detail-section-title::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 4px var(--cyan);
+}
+
+/* 简介 / 数据 */
+.codex-detail-meta {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 10px;
+}
+
+.codex-detail-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.codex-detail-stat-val {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.codex-detail-stat-lbl {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.codex-detail-personality {
+  font-size: 0.76rem;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+/* 关系列表 */
+.codex-rel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codex-rel-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-elev);
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.codex-rel-item:hover {
+  border-color: var(--line);
+}
+
+.codex-rel-type-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  box-shadow: 0 0 5px currentColor;
+}
+
+.codex-rel-type-badge {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  padding: 1px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+  background: rgba(255,255,255,0.05);
+  flex: 0 0 auto;
+}
+
+.codex-rel-dst {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  flex: 1 1 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.codex-rel-weight {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  flex: 0 0 auto;
+}
+
+.codex-rel-snippet {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-top: 3px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  font-style: italic;
+}
+
+/* 台词 / 语录 */
+.codex-quote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.codex-quote-item {
+  padding: 8px 12px;
+  background: var(--bg-elev);
+  border-left: 2px solid var(--cyan);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.74rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* loading / error */
+.codex-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+
+.codex-loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.codex-detail-loading {
+  padding: 32px 18px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+}
+
+/* 响应式 */
+@media (max-width: 860px) {
+  .codex-detail-panel {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    z-index: 20;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.6);
+    width: 100%;
+    max-width: 380px;
+  }
+}
+
+@media (max-width: 560px) {
+  .codex-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .codex-header {
+    padding: 14px 16px 12px;
+  }
+}
+
+/* Phase-2 精炼：焦点环 / 键盘可达 / 动效收敛 */
+.codex-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.codex-card.protagonist:focus-visible { outline-color: var(--gold); }
+.codex-filter-btn:focus-visible, .codex-detail-close:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.codex-rel-item:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .codex-card, .codex-filter-btn, .codex-detail-close, .codex-rel-item { transition: none; }
+  .codex-card:hover { transform: none; }
+}
+
+/* 字段级纠错：标题行左标题右「纠错」按钮 */
+.codex-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.codex-field-head > span { flex: 1; }

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AntV G6 · 绝世无双 · 核心关系图谱</title>
+<script src="https://gw.alipayobjects.com/os/lib/antv/g6/4.8.24/dist/g6.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0c0f16;
+    --bg-1:#12161f;
+    --panel:#161b26;
+    --panel-2:#1c2230;
+    --line:#27303f;
+    --txt-0:#e8edf6;
+    --txt-1:#aab4c5;
+    --txt-2:#6b7689;
+    --gold:#d9b46a;
+    --gold-soft:#e9d3a0;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:
+      radial-gradient(1200px 700px at 78% -10%, #1a2030 0%, rgba(26,32,48,0) 60%),
+      radial-gradient(900px 600px at 10% 110%, #14202a 0%, rgba(20,32,42,0) 55%),
+      var(--bg-0);
+    color:var(--txt-0);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ===== 顶栏 ===== */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:30;
+    display:flex; align-items:center; gap:18px;
+    padding:14px 26px;
+    background:linear-gradient(180deg, rgba(12,15,22,0.92) 0%, rgba(12,15,22,0.55) 100%);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(8px);
+  }
+  .brand{ display:flex; align-items:baseline; gap:12px; }
+  .brand .lib{
+    font-size:20px; font-weight:700; letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--gold-soft),var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .brand .lib .ver{ font-size:12px; font-weight:600; color:var(--txt-2); -webkit-text-fill-color:var(--txt-2); margin-left:4px; }
+  .brand .sep{ width:1px; height:18px; background:var(--line); }
+  .brand .title{ font-size:15px; color:var(--txt-1); letter-spacing:2px; }
+  .brand .title b{ color:var(--txt-0); font-weight:600; }
+
+  .legend{ margin-left:auto; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .legend .grp-label{ font-size:11px; color:var(--txt-2); letter-spacing:1px; }
+  .legend .item{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--txt-1); }
+  .legend .dot{ width:10px; height:10px; border-radius:50%; box-shadow:0 0 8px rgba(0,0,0,.4); }
+  .legend .star{ color:var(--gold); font-size:13px; }
+
+  /* ===== 画布 ===== */
+  #graph{ position:absolute; inset:0; }
+
+  /* ===== 信息面板 ===== */
+  #info{
+    position:fixed; top:74px; left:22px; z-index:25;
+    width:288px; max-height:calc(100vh - 110px);
+    display:flex; flex-direction:column;
+    background:linear-gradient(180deg, rgba(28,34,48,0.96), rgba(18,22,31,0.96));
+    border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 18px 50px rgba(0,0,0,.5);
+    overflow:hidden;
+    opacity:0; transform:translateY(8px); transition:opacity .25s ease, transform .25s ease;
+    pointer-events:none;
+  }
+  #info.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  #info .head{ padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+  #info .name{ font-size:19px; font-weight:700; color:var(--txt-0); display:flex; align-items:center; gap:8px; }
+  #info .name .crown{ color:var(--gold); font-size:14px; }
+  #info .meta{ margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+  #info .chip{
+    font-size:11px; padding:3px 9px; border-radius:20px;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--txt-1);
+  }
+  #info .chip.lines{ color:var(--gold-soft); border-color:rgba(217,180,106,.35); background:rgba(217,180,106,.08); }
+  #info .rel-wrap{ padding:10px 10px 14px; overflow-y:auto; }
+  #info .rel-title{ font-size:11px; color:var(--txt-2); letter-spacing:1px; padding:6px 8px 8px; }
+  #info .rel{
+    display:flex; gap:10px; padding:9px 10px; border-radius:9px; margin-bottom:4px;
+    background:rgba(255,255,255,.015); cursor:pointer; transition:background .15s;
+  }
+  #info .rel:hover{ background:rgba(217,180,106,.08); }
+  #info .rel .bar{ width:3px; border-radius:3px; flex:0 0 3px; }
+  #info .rel .body{ flex:1; min-width:0; }
+  #info .rel .top{ display:flex; align-items:center; gap:7px; }
+  #info .rel .rtype{ font-size:12px; font-weight:600; }
+  #info .rel .other{ font-size:13px; color:var(--txt-0); }
+  #info .rel .desc{ font-size:11px; color:var(--txt-2); line-height:1.5; margin-top:3px; }
+  #info .rel-wrap::-webkit-scrollbar{ width:6px; }
+  #info .rel-wrap::-webkit-scrollbar-thumb{ background:var(--line); border-radius:6px; }
+
+  .hint{
+    position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:20;
+    font-size:12px; color:var(--txt-2); letter-spacing:1px;
+    background:rgba(18,22,31,.7); border:1px solid var(--line); border-radius:20px;
+    padding:7px 18px; backdrop-filter:blur(6px);
+  }
+  .hint b{ color:var(--txt-1); font-weight:600; }
+
+  /* G6 tooltip 暗色化 */
+  .g6-component-tooltip{
+    background:linear-gradient(180deg,#1c2230,#13161f) !important;
+    border:1px solid var(--line) !important; border-radius:10px !important;
+    box-shadow:0 12px 32px rgba(0,0,0,.55) !important;
+    color:var(--txt-0) !important; font-family:"PingFang SC","Microsoft YaHei",sans-serif !important;
+    padding:0 !important; max-width:280px;
+  }
+  .tip{ padding:11px 13px; }
+  .tip .tt-title{ font-size:13px; font-weight:700; color:var(--gold-soft); display:flex; align-items:center; gap:7px; }
+  .tip .tt-sub{ font-size:11px; color:var(--txt-2); margin-top:4px; }
+  .tip .tt-row{ font-size:12px; color:var(--txt-1); margin-top:6px; line-height:1.6; }
+  .tip .tt-tag{ display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; margin-right:6px; }
+  .tip .tt-desc{ font-size:11px; color:var(--txt-1); line-height:1.55; margin-top:6px; border-top:1px dashed var(--line); padding-top:7px; }
+
+  #loading{
+    position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; color:var(--txt-2); font-size:13px; letter-spacing:2px;
+    background:var(--bg-0);
+  }
+  #loading .ring{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--gold); animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="lib">AntV G6 <span class="ver">v4.8</span></span>
+    <span class="sep"></span>
+    <span class="title"><b>绝世无双</b> · 核心关系图谱</span>
+  </div>
+  <div class="legend" id="legend">
+    <span class="grp-label">类型</span>
+    <!-- 节点类型图例由 JS 注入 -->
+    <span class="item"><span class="star">★</span>主角</span>
+  </div>
+</header>
+
+<div id="graph"></div>
+
+<aside id="info">
+  <div class="head">
+    <div class="name" id="i-name"></div>
+    <div class="meta" id="i-meta"></div>
+  </div>
+  <div class="rel-wrap">
+    <div class="rel-title">关系网络</div>
+    <div id="i-rels"></div>
+  </div>
+</aside>
+
+<div class="hint">悬停查看 <b>关系类型 + 描述</b> · 点击节点查看 <b>角色档案</b> · 拖拽 / 滚轮缩放画布</div>
+
+<div id="loading"><div class="ring"></div>加载关系数据…</div>
+
+<script>
+(function(){
+  // ===== 类型 → 颜色（暗色高级感，非霓虹） =====
+  var TYPE_COLOR = {
+    person:  { c:'#cda45a', label:'人物' },   // 暖金
+    org:     { c:'#5f86b8', label:'组织' },   // 钢蓝
+    place:   { c:'#5fa888', label:'地点' },   // 墨绿
+    item:    { c:'#b07a9e', label:'物品' },   // 黛紫
+    concept: { c:'#9a8fb0', label:'概念' }    // 灰紫
+  };
+  var PROTAG_COLOR = '#e7c777';   // 主角金
+
+  // ===== 关系类型 → 颜色（边）=====
+  var REL_COLOR = {
+    '恋人':'#d98a9e', '亲属':'#d9b46a', '室友':'#6fb0c9', '队友':'#6fb98a',
+    '对手':'#c9706a', '情敌':'#c98a6a', '朋友':'#8a9ec9', '同学':'#9a8fb0',
+    '其它':'#5b6577'
+  };
+  function relColor(t){ return REL_COLOR[t] || '#5b6577'; }
+
+  var graph, RAW, NODE_BY_ID = {}, RELS_BY_ID = {};
+
+  fetch('./demo_data.json')
+    .then(function(r){ return r.json(); })
+    .then(function(data){ RAW = data; buildLegend(data); render(data); })
+    .catch(function(e){
+      document.getElementById('loading').innerHTML =
+        '<div style="color:#c9706a">数据加载失败：'+ e.message +'<br>请用本地服务器打开（如 python -m http.server）</div>';
+    });
+
+  // ===== 图例（类型 → 颜色）=====
+  function buildLegend(data){
+    var used = {};
+    data.nodes.forEach(function(n){ used[n.type] = true; });
+    var lg = document.getElementById('legend');
+    var frag = '';
+    Object.keys(TYPE_COLOR).forEach(function(t){
+      if(!used[t]) return;
+      frag += '<span class="item"><span class="dot" style="background:'+TYPE_COLOR[t].c+'"></span>'+TYPE_COLOR[t].label+'</span>';
+    });
+    // 插在 "主角" 之前
+    lg.insertAdjacentHTML('beforeend', '');
+    lg.querySelector('.item').insertAdjacentHTML('beforebegin', frag);
+  }
+
+  function render(data){
+    document.getElementById('loading').style.display = 'none';
+
+    // ---- 预处理：尺寸(sqrt(value)) + 度数 ----
+    var maxV = Math.max.apply(null, data.nodes.map(function(n){ return n.value; }));
+    var degree = {};
+    data.links.forEach(function(l){
+      degree[l.source] = (degree[l.source]||0)+1;
+      degree[l.target] = (degree[l.target]||0)+1;
+    });
+
+    var nodes = data.nodes.map(function(n){
+      var isHero = n.importance === 'protagonist';
+      var base = isHero ? 34 : 18;
+      var span = isHero ? 30 : 38;
+      var size = base + Math.sqrt(n.value / maxV) * span;   // sqrt 缩放
+      var col = isHero ? PROTAG_COLOR : (TYPE_COLOR[n.type]||TYPE_COLOR.person).c;
+      NODE_BY_ID[n.id] = n;
+      return {
+        id: String(n.id),
+        label: n.name,
+        size: Math.round(size),
+        _raw: n, _hero: isHero, _col: col, _deg: degree[n.id]||0,
+        style: {
+          fill: hexA(col, isHero ? 0.95 : 0.18),
+          stroke: col,
+          lineWidth: isHero ? 3 : 1.5,
+          shadowColor: isHero ? PROTAG_COLOR : 'rgba(0,0,0,0)',
+          shadowBlur: isHero ? 26 : 0,
+          cursor: 'pointer'
+        },
+        labelCfg: {
+          position: 'bottom',
+          offset: 6,
+          style: {
+            fill: isHero ? '#f3e4bd' : '#cdd5e2',
+            fontSize: isHero ? 16 : 13,
+            fontWeight: isHero ? 700 : 500,
+            fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif',
+            background: { fill:'rgba(12,15,22,0.55)', padding:[2,5,2,5], radius:4 }
+          }
+        }
+      };
+    });
+
+    var maxW = Math.max.apply(null, data.links.map(function(l){ return l.weight; }));
+    var edges = data.links.map(function(l, i){
+      var col = relColor(l.type);
+      var lw = 0.8 + (l.weight / maxW) * 4.2;   // 粗细 ∝ weight
+      // 记录关系到双方
+      pushRel(l.source, l, false);
+      pushRel(l.target, l, true);
+      return {
+        id: 'e'+i,
+        source: String(l.source),
+        target: String(l.target),
+        label: l.type,
+        _raw: l, _col: col,
+        style: {
+          stroke: hexA(col, 0.4),
+          lineWidth: lw,
+          lineAppendWidth: 12,
+          endArrow: { path: G6.Arrow.triangle(5, 6, 2), fill: hexA(col,0.55), stroke: hexA(col,0.55) },
+          cursor: 'pointer',
+          opacity: 0.85
+        },
+        labelCfg: {
+          autoRotate: true,
+          style: {
+            fill: hexA(col, 0.95),
+            fontSize: 11,
+            fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif',
+            background: { fill:'rgba(12,15,22,0.72)', padding:[2,4,2,4], radius:3 }
+          }
+        }
+      };
+    });
+
+    // ---- tooltip 插件 ----
+    var tooltip = new G6.Tooltip({
+      offsetX: 14, offsetY: 14,
+      itemTypes: ['node','edge'],
+      getContent: function(e){
+        var item = e.item, m = item.getModel();
+        if(item.getType() === 'node'){
+          var n = m._raw;
+          var rels = (RELS_BY_ID[n.id]||[]);
+          return '<div class="tip">'
+            + '<div class="tt-title">'+(m._hero?'<span style="color:#e7c777">★</span>':'')+ n.name +'</div>'
+            + '<div class="tt-sub">'+ typeLabel(n.type) +' · '+ impLabel(n.importance) +'</div>'
+            + '<div class="tt-row">台词 <b style="color:#e9d3a0">'+ n.value +'</b> 句 · 提及 '+ n.mentions +' 次 · '+ rels.length +' 段关系</div>'
+            + '</div>';
+        } else {
+          var l = m._raw;
+          var sName = NODE_BY_ID[l.source].name, tName = NODE_BY_ID[l.target].name;
+          return '<div class="tip">'
+            + '<div class="tt-title">'
+            +   '<span class="tt-tag" style="background:'+hexA(m._col,.2)+';color:'+m._col+';border:1px solid '+hexA(m._col,.5)+'">'+ l.type +'</span>'
+            +   sName +' <span style="color:#6b7689">—</span> '+ tName
+            + '</div>'
+            + '<div class="tt-desc">'+ l.desc +'</div>'
+            + '<div class="tt-sub" style="margin-top:6px">关系权重 '+ l.weight +'</div>'
+            + '</div>';
+        }
+      }
+    });
+
+    var width = window.innerWidth, height = window.innerHeight;
+    graph = new G6.Graph({
+      container: 'graph',
+      width: width, height: height,
+      plugins: [tooltip],
+      modes: { default: ['drag-canvas','zoom-canvas','drag-node'] },
+      layout: {
+        type: 'gForce',
+        linkDistance: 180,
+        nodeStrength: 1100,
+        edgeStrength: 220,
+        nodeSize: function(d){ return d.size; },
+        preventOverlap: true,
+        nodeSpacing: 28,
+        gravity: 12,
+        damping: 0.9,
+        maxSpeed: 600,
+        coulombDisScale: 0.0045,
+        factor: 1.2
+      },
+      defaultNode: { type: 'circle' },
+      defaultEdge: { type: 'quadratic', curveOffset: 18 },
+      nodeStateStyles: {
+        active:   { shadowBlur: 24, lineWidth: 3 },
+        inactive: { opacity: 0.22 }
+      },
+      edgeStateStyles: {
+        active:   { opacity: 1, lineWidth: 3 },
+        inactive: { opacity: 0.06 }
+      }
+    });
+
+    graph.data({ nodes: nodes, edges: edges });
+    graph.render();
+    graph.zoomTo(0.85, { x: width/2, y: height/2 });
+
+    // ---- 高亮邻居（hover） ----
+    graph.on('node:mouseenter', function(e){ highlight(e.item); });
+    graph.on('node:mouseleave', function(){ clearHL(); });
+
+    // ---- 点击 → 档案面板 ----
+    graph.on('node:click', function(e){ showPanel(e.item.getModel()._raw); lockHighlight(e.item); });
+    graph.on('canvas:click', function(){ hidePanel(); clearHL(); });
+
+    // ---- 自适应 ----
+    window.addEventListener('resize', function(){
+      if(!graph || graph.get('destroyed')) return;
+      graph.changeSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  // ===== 高亮逻辑 =====
+  function highlight(nodeItem){
+    var id = nodeItem.getID();
+    graph.setAutoPaint(false);
+    graph.getNodes().forEach(function(n){
+      graph.setItemState(n, 'active', false);
+      graph.setItemState(n, 'inactive', true);
+    });
+    graph.getEdges().forEach(function(ed){ graph.setItemState(ed, 'inactive', true); graph.setItemState(ed,'active',false); });
+    graph.setItemState(nodeItem, 'inactive', false);
+    graph.setItemState(nodeItem, 'active', true);
+    nodeItem.getEdges().forEach(function(ed){
+      graph.setItemState(ed, 'inactive', false);
+      graph.setItemState(ed, 'active', true);
+      var s = ed.getSource(), t = ed.getTarget();
+      graph.setItemState(s, 'inactive', false);
+      graph.setItemState(t, 'inactive', false);
+    });
+    graph.paint();
+    graph.setAutoPaint(true);
+  }
+  var locked = null;
+  function lockHighlight(item){ locked = item; highlight(item); }
+  function clearHL(){
+    if(locked) { highlight(locked); return; }
+    graph.setAutoPaint(false);
+    graph.getNodes().forEach(function(n){ graph.clearItemStates(n); });
+    graph.getEdges().forEach(function(e){ graph.clearItemStates(e); });
+    graph.paint();
+    graph.setAutoPaint(true);
+  }
+
+  // ===== 信息面板 =====
+  function showPanel(n){
+    var box = document.getElementById('info');
+    document.getElementById('i-name').innerHTML =
+      (n.importance==='protagonist' ? '<span class="crown">★</span>' : '') + n.name;
+    document.getElementById('i-meta').innerHTML =
+      '<span class="chip">'+ typeLabel(n.type) +'</span>'
+      + '<span class="chip">'+ impLabel(n.importance) +'</span>'
+      + '<span class="chip lines">台词 '+ n.value +'</span>'
+      + '<span class="chip">提及 '+ n.mentions +'</span>';
+
+    var rels = (RELS_BY_ID[n.id]||[]).slice().sort(function(a,b){ return b.l.weight - a.l.weight; });
+    var html = '';
+    rels.forEach(function(r){
+      var l = r.l, otherId = r.other, other = NODE_BY_ID[otherId];
+      var col = relColor(l.type);
+      html += '<div class="rel" data-id="'+otherId+'">'
+        + '<div class="bar" style="background:'+col+'"></div>'
+        + '<div class="body">'
+        +   '<div class="top">'
+        +     '<span class="rtype" style="color:'+col+'">'+ l.type +'</span>'
+        +     '<span class="other">'+ other.name +'</span>'
+        +   '</div>'
+        +   '<div class="desc">'+ l.desc +'</div>'
+        + '</div>'
+        + '</div>';
+    });
+    if(!rels.length) html = '<div class="desc" style="padding:8px;color:var(--txt-2)">暂无关系记录</div>';
+    var listEl = document.getElementById('i-rels');
+    listEl.innerHTML = html;
+    // 点击关系项 → 聚焦对方节点
+    Array.prototype.forEach.call(listEl.querySelectorAll('.rel'), function(el){
+      el.addEventListener('click', function(){
+        var item = graph.findById(el.getAttribute('data-id'));
+        if(item){ showPanel(item.getModel()._raw); lockHighlight(item); graph.focusItem(item, true); }
+      });
+    });
+    box.classList.add('show');
+  }
+  function hidePanel(){ locked = null; document.getElementById('info').classList.remove('show'); }
+
+  // ===== 关系归集 =====
+  function pushRel(nodeId, link, asTarget){
+    if(!RELS_BY_ID[nodeId]) RELS_BY_ID[nodeId] = [];
+    RELS_BY_ID[nodeId].push({ l: link, other: asTarget ? link.source : link.target });
+  }
+
+  // ===== 工具 =====
+  function typeLabel(t){ return (TYPE_COLOR[t]||{label:t}).label; }
+  function impLabel(i){ return i==='protagonist'?'主角':(i==='major'?'主要角色':'次要角色'); }
+  function hexA(hex, a){
+    hex = hex.replace('#','');
+    var r = parseInt(hex.substring(0,2),16), g = parseInt(hex.substring(2,4),16), b = parseInt(hex.substring(4,6),16);
+    return 'rgba('+r+','+g+','+b+','+a+')';
+  }
+})();
+</script>
+</body>
+</html>

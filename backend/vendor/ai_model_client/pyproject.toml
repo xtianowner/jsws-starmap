@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-model-client"
+version = "0.1.0"
+description = "协议无关的 AI 模型客户端：统一接口 + OpenAI 兼容/Anthropic Messages 兼容双协议适配。"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Tian" }]
+dependencies = [
+    "openai>=1.40",
+    "anthropic>=0.40",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ai_model_client = ["../templates/*"]

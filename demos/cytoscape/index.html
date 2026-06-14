@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cytoscape.js · 绝世无双 · 核心关系图谱</title>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<style>
+  :root {
+    --bg-0: #0c0e14;
+    --bg-1: #12151e;
+    --bg-2: #1a1f2c;
+    --line: #262c3b;
+    --text-0: #e8ecf4;
+    --text-1: #9aa3b8;
+    --text-2: #5e6678;
+    --accent: #c9a86a;          /* 沉稳金 */
+    --accent-soft: #8a7647;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-0);
+    color: var(--text-0);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    overflow: hidden;
+  }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 顶栏 ---------- */
+  header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 22px;
+    background: linear-gradient(180deg, var(--bg-1) 0%, rgba(18,21,30,0.7) 100%);
+    border-bottom: 1px solid var(--line);
+    z-index: 5;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+  .brand .lib {
+    font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+    padding: 3px 9px; border: 1px solid var(--accent-soft); border-radius: 4px;
+  }
+  .brand .title { font-size: 17px; font-weight: 600; letter-spacing: 0.04em; }
+  .brand .title .dot { color: var(--accent); margin: 0 7px; }
+  .brand .sub { font-size: 12px; color: var(--text-2); }
+
+  /* ---------- 图例 ---------- */
+  .legend {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .legend .grp-label { font-size: 11px; color: var(--text-2); letter-spacing: 0.08em; }
+  .legend .item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-1); }
+  .legend .swatch { width: 11px; height: 11px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+  .legend .star {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid var(--accent); background: #d94b5c;
+  }
+
+  /* ---------- 主体 ---------- */
+  main { flex: 1 1 auto; position: relative; }
+  #cy {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 600px at 30% 25%, rgba(40,48,70,0.55) 0%, rgba(12,14,20,0) 60%),
+      radial-gradient(700px 500px at 78% 78%, rgba(60,46,40,0.35) 0%, rgba(12,14,20,0) 60%),
+      var(--bg-0);
+  }
+
+  /* ---------- 信息侧栏 ---------- */
+  #panel {
+    position: absolute; top: 16px; right: 16px; width: 312px; max-height: calc(100% - 32px);
+    background: rgba(18,21,30,0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.32s cubic-bezier(.2,.7,.2,1);
+    z-index: 4;
+  }
+  #panel.open { transform: translateX(0); }
+  .p-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); position: relative; }
+  .p-head .name { font-size: 21px; font-weight: 700; letter-spacing: 0.03em; }
+  .p-head .meta { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    background: var(--bg-2); color: var(--text-1); border: 1px solid var(--line);
+  }
+  .badge.lead { background: rgba(217,75,92,0.16); color: #f08a96; border-color: rgba(217,75,92,0.4); }
+  .p-close {
+    position: absolute; top: 14px; right: 14px; cursor: pointer;
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg-2); color: var(--text-1); font-size: 15px; line-height: 24px; text-align: center;
+  }
+  .p-close:hover { color: var(--text-0); border-color: var(--accent-soft); }
+  .p-stats { display: flex; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .stat { flex: 1; background: var(--bg-1); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+  .stat .k { font-size: 11px; color: var(--text-2); letter-spacing: 0.05em; }
+  .stat .v { font-size: 19px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .p-rel { padding: 12px 18px 16px; overflow-y: auto; }
+  .p-rel h4 { font-size: 12px; color: var(--text-2); letter-spacing: 0.08em; margin-bottom: 9px; font-weight: 600; }
+  .rel-row {
+    display: flex; align-items: flex-start; gap: 9px; padding: 9px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .rel-row:first-of-type { border-top: none; }
+  .rel-tag {
+    flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 5px;
+    color: #0c0e14; white-space: nowrap;
+  }
+  .rel-body .who { font-size: 13px; color: var(--text-0); font-weight: 600; }
+  .rel-body .desc { font-size: 12px; color: var(--text-1); margin-top: 3px; line-height: 1.5; }
+
+  /* ---------- hover tooltip ---------- */
+  #tip {
+    position: absolute; z-index: 6; pointer-events: none;
+    max-width: 280px; padding: 8px 11px;
+    background: rgba(10,12,18,0.95); border: 1px solid var(--accent-soft); border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+    font-size: 12px; color: var(--text-0); line-height: 1.5;
+    opacity: 0; transition: opacity 0.12s;
+  }
+  #tip .t-head { font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+  #tip .t-desc { color: var(--text-1); }
+
+  /* ---------- 提示 / 加载 ---------- */
+  .hint {
+    position: absolute; left: 16px; bottom: 14px; z-index: 4;
+    font-size: 12px; color: var(--text-2); letter-spacing: 0.03em;
+  }
+  .hint b { color: var(--text-1); font-weight: 600; }
+  #loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px; color: var(--text-1); font-size: 14px; z-index: 8;
+  }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="lib">Cytoscape.js</span>
+      <span class="title">绝世无双<span class="dot">·</span>核心关系图谱</span>
+      <span class="sub">11 人 / 25 关系 · cose 力导向</span>
+    </div>
+    <div class="legend">
+      <span class="grp-label">类型</span>
+      <div id="legend-types"></div>
+      <span class="item" style="margin-left:4px"><span class="star"></span>主角 · 夏新</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="cy"></div>
+    <div id="loading"><div class="spinner"></div><div>正在加载关系数据…</div></div>
+    <div id="tip"></div>
+
+    <div id="panel">
+      <div class="p-head">
+        <div class="name" id="p-name">—</div>
+        <div class="meta" id="p-meta"></div>
+        <div class="p-close" id="p-close">×</div>
+      </div>
+      <div class="p-stats" id="p-stats"></div>
+      <div class="p-rel">
+        <h4 id="p-rel-title">关系列表</h4>
+        <div id="p-rel-list"></div>
+      </div>
+    </div>
+
+    <div class="hint"><b>单击</b>节点查看档案 · <b>悬停</b>边查看关系 · <b>滚轮</b>缩放 · <b>拖拽</b>平移</div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 类型 → 颜色（沉稳暗色高级感配色，非霓虹）
+  var TYPE_COLOR = {
+    person:  "#6f8fd6",   // 沉静蓝
+    org:     "#5fae9b",   // 青绿
+    place:   "#c79a5b",   // 暖金
+    item:    "#a87bc4",   // 紫
+    concept: "#bf7d6a"    // 砖红
+  };
+  var TYPE_LABEL = {
+    person: "人物", org: "组织", place: "地点", item: "物品", concept: "概念"
+  };
+  var PROTAGONIST_COLOR = "#d94b5c";  // 主角特殊色
+
+  // 关系类型 → 标签色（边 label / tooltip / 侧栏标签共用）
+  var REL_COLOR = {
+    "恋人": "#e8788f",
+    "亲属": "#e0a85c",
+    "室友": "#5fae9b",
+    "队友": "#6f8fd6",
+    "朋友": "#7fb37a",
+    "同学": "#8a9bb5",
+    "对手": "#d96a5a",
+    "情敌": "#c267a8",
+    "其它": "#79839a"
+  };
+  function relColor(t) { return REL_COLOR[t] || REL_COLOR["其它"]; }
+
+  // 渲染图例
+  (function renderLegend() {
+    var host = document.getElementById("legend-types");
+    Object.keys(TYPE_LABEL).forEach(function (t) {
+      var el = document.createElement("span");
+      el.className = "item";
+      el.innerHTML =
+        '<span class="swatch" style="background:' + TYPE_COLOR[t] + '"></span>' + TYPE_LABEL[t];
+      host.appendChild(el);
+    });
+  })();
+
+  fetch("./demo_data.json")
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(build)
+    .catch(function (err) {
+      document.getElementById("loading").innerHTML =
+        '<div style="color:#d96a5a">数据加载失败：' + err.message + '</div>';
+    });
+
+  function build(data) {
+    document.getElementById("loading").style.display = "none";
+
+    var nameById = {};
+    data.nodes.forEach(function (n) { nameById[n.id] = n.name; });
+
+    // value sqrt 缩放 → 直径区间
+    var vMax = Math.max.apply(null, data.nodes.map(function (n) { return n.value; }));
+    var sqrtMax = Math.sqrt(vMax);
+    function diam(v) { return 30 + (Math.sqrt(v) / sqrtMax) * 64; } // 30 ~ 94px
+
+    var elements = [];
+
+    data.nodes.forEach(function (n) {
+      var isLead = n.importance === "protagonist";
+      elements.push({
+        group: "nodes",
+        data: {
+          id: "n" + n.id,
+          rawId: n.id,
+          name: n.name,
+          type: n.type,
+          importance: n.importance,
+          value: n.value,
+          mentions: n.mentions,
+          diam: diam(n.value),
+          fill: isLead ? PROTAGONIST_COLOR : (TYPE_COLOR[n.type] || "#888"),
+          lead: isLead ? 1 : 0,
+          fontSize: isLead ? 20 : (14 + (Math.sqrt(n.value) / sqrtMax) * 5)
+        }
+      });
+    });
+
+    data.links.forEach(function (l, i) {
+      elements.push({
+        group: "edges",
+        data: {
+          id: "e" + i,
+          source: "n" + l.source,
+          target: "n" + l.target,
+          rel: l.type,
+          desc: l.desc,
+          weight: l.weight,
+          ecolor: relColor(l.type),
+          width: 1.2 + Math.sqrt(l.weight) / Math.sqrt(61) * 6.5 // ~1.2 ~ 7.7
+        }
+      });
+    });
+
+    var cy = cytoscape({
+      container: document.getElementById("cy"),
+      elements: elements,
+      wheelSensitivity: 0.25,
+      minZoom: 0.25,
+      maxZoom: 2.5,
+      style: [
+        {
+          selector: "node",
+          style: {
+            "width": "data(diam)",
+            "height": "data(diam)",
+            "background-color": "data(fill)",
+            "background-opacity": 0.95,
+            "border-width": 1.5,
+            "border-color": "rgba(255,255,255,0.18)",
+            "label": "data(name)",
+            "color": "#e8ecf4",
+            "font-family": '"PingFang SC","Microsoft YaHei",sans-serif',
+            "font-size": "data(fontSize)",
+            "font-weight": 600,
+            "text-valign": "center",
+            "text-halign": "center",
+            "text-outline-color": "#0c0e14",
+            "text-outline-width": 2.5,
+            "text-max-width": "100px",
+            "transition-property": "border-color, border-width, background-opacity",
+            "transition-duration": "0.15s"
+          }
+        },
+        {
+          selector: 'node[lead = 1]',
+          style: {
+            "border-width": 4,
+            "border-color": "#f0c98a",
+            "font-size": "data(fontSize)",
+            "font-weight": 800,
+            "shadow-blur": 28,          // ignored by canvas but harmless
+            "z-index": 100
+          }
+        },
+        {
+          selector: "edge",
+          style: {
+            "width": "data(width)",
+            "line-color": "data(ecolor)",
+            "line-opacity": 0.55,
+            "curve-style": "bezier",
+            "label": "data(rel)",
+            "font-family": '"PingFang SC","Microsoft YaHei",sans-serif',
+            "font-size": 11,
+            "color": "#cfd6e6",
+            "text-background-color": "#10131b",
+            "text-background-opacity": 0.85,
+            "text-background-padding": 2,
+            "text-background-shape": "roundrectangle",
+            "text-rotation": "autorotate",
+            "text-outline-width": 0,
+            "transition-property": "line-opacity, width",
+            "transition-duration": "0.15s"
+          }
+        },
+        {
+          selector: "node.faded",
+          style: { "opacity": 0.12, "text-opacity": 0.12 }
+        },
+        {
+          selector: "edge.faded",
+          style: { "opacity": 0.06, "text-opacity": 0 }
+        },
+        {
+          selector: "node.hl",
+          style: { "border-color": "#f0c98a", "border-width": 4, "z-index": 200 }
+        },
+        {
+          selector: "edge.hl",
+          style: { "line-opacity": 0.95, "z-index": 200, "color": "#ffffff" }
+        }
+      ],
+      layout: {
+        name: "cose",
+        animate: true,
+        animationDuration: 900,
+        randomize: true,
+        fit: true,
+        padding: 80,
+        nodeDimensionsIncludeLabels: true,
+        nodeRepulsion: function () { return 900000; },
+        idealEdgeLength: function (edge) { return 190 - edge.data("weight") * 0.7; },
+        edgeElasticity: function () { return 110; },
+        gravity: 0.28,
+        numIter: 1500,
+        initialTemp: 220,
+        coolingFactor: 0.95,
+        nestingFactor: 1.1
+      }
+    });
+
+    // 主角居中视角微调
+    cy.ready(function () {
+      cy.fit(undefined, 70);
+    });
+
+    /* ---------------- 交互：节点单击 → 侧栏档案 ---------------- */
+    var panel = document.getElementById("panel");
+
+    function buildRelList(nodeId) {
+      var rows = [];
+      cy.getElementById("n" + nodeId).connectedEdges().forEach(function (e) {
+        var d = e.data();
+        var otherRaw = (d.source === "n" + nodeId) ? d.target : d.source;
+        var otherName = cy.getElementById(otherRaw).data("name");
+        rows.push({ rel: d.rel, who: otherName, desc: d.desc, weight: d.weight });
+      });
+      rows.sort(function (a, b) { return b.weight - a.weight; });
+      return rows;
+    }
+
+    function openPanel(node) {
+      var d = node.data();
+      document.getElementById("p-name").textContent = d.name;
+
+      var meta = document.getElementById("p-meta");
+      meta.innerHTML = "";
+      var b1 = document.createElement("span");
+      b1.className = "badge";
+      b1.textContent = TYPE_LABEL[d.type] || d.type;
+      meta.appendChild(b1);
+      var b2 = document.createElement("span");
+      b2.className = "badge" + (d.lead ? " lead" : "");
+      b2.textContent = d.lead ? "主角" : "主要角色";
+      meta.appendChild(b2);
+
+      var rels = buildRelList(d.rawId);
+      document.getElementById("p-stats").innerHTML =
+        '<div class="stat"><div class="k">台词数</div><div class="v">' + d.value + '</div></div>' +
+        '<div class="stat"><div class="k">提及</div><div class="v">' + d.mentions + '</div></div>' +
+        '<div class="stat"><div class="k">关系</div><div class="v">' + rels.length + '</div></div>';
+
+      document.getElementById("p-rel-title").textContent = "关系列表 (" + rels.length + ")";
+      var list = document.getElementById("p-rel-list");
+      list.innerHTML = "";
+      rels.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "rel-row";
+        var tagBg = relColor(r.rel);
+        row.innerHTML =
+          '<span class="rel-tag" style="background:' + tagBg + '">' + r.rel + '</span>' +
+          '<div class="rel-body"><div class="who">' + r.who + '</div>' +
+          '<div class="desc">' + r.desc + '</div></div>';
+        list.appendChild(row);
+      });
+
+      panel.classList.add("open");
+    }
+
+    function highlight(node) {
+      cy.elements().addClass("faded");
+      var hood = node.closedNeighborhood();
+      hood.removeClass("faded");
+      node.connectedEdges().removeClass("faded").addClass("hl");
+      node.addClass("hl");
+      hood.nodes().addClass("hl");
+    }
+    function clearHighlight() {
+      cy.elements().removeClass("faded hl");
+    }
+
+    cy.on("tap", "node", function (evt) {
+      var node = evt.target;
+      clearHighlight();
+      highlight(node);
+      openPanel(node);
+    });
+
+    // 点击空白：复位
+    cy.on("tap", function (evt) {
+      if (evt.target === cy) {
+        clearHighlight();
+        panel.classList.remove("open");
+      }
+    });
+    document.getElementById("p-close").addEventListener("click", function () {
+      clearHighlight();
+      panel.classList.remove("open");
+    });
+
+    /* ---------------- 交互：边悬停 → tooltip（关系类型 + desc） ---------------- */
+    var tip = document.getElementById("tip");
+    var cyDiv = document.getElementById("cy");
+
+    cy.on("mouseover", "edge", function (evt) {
+      var d = evt.target.data();
+      var a = cy.getElementById(d.source).data("name");
+      var b = cy.getElementById(d.target).data("name");
+      tip.innerHTML =
+        '<div class="t-head">' +
+          '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' +
+          d.ecolor + ';margin-right:6px"></span>' +
+          a + ' &nbsp;—【' + d.rel + '】—&nbsp; ' + b +
+          ' <span style="color:#5e6678">· w' + d.weight + '</span></div>' +
+        '<div class="t-desc">' + d.desc + '</div>';
+      tip.style.opacity = "1";
+      evt.target.addClass("hl");
+    });
+    cy.on("mouseout", "edge", function (evt) {
+      tip.style.opacity = "0";
+      if (!cy.elements().hasClass("faded")) evt.target.removeClass("hl");
+      else evt.target.removeClass("hl"); // safe either way
+    });
+
+    // node hover tooltip 简版
+    cy.on("mouseover", "node", function (evt) {
+      var d = evt.target.data();
+      tip.innerHTML =
+        '<div class="t-head">' + d.name +
+        (d.lead ? ' <span style="color:#d94b5c">★主角</span>' : '') + '</div>' +
+        '<div class="t-desc">' + (TYPE_LABEL[d.type] || d.type) +
+        ' · 台词 ' + d.value + ' · 提及 ' + d.mentions + '</div>';
+      tip.style.opacity = "1";
+      cyDiv.style.cursor = "pointer";
+    });
+    cy.on("mouseout", "node", function () {
+      tip.style.opacity = "0";
+      cyDiv.style.cursor = "default";
+    });
+
+    // tooltip 跟随鼠标
+    var rect = function () { return cyDiv.getBoundingClientRect(); };
+    cy.on("mousemove", function (evt) {
+      if (tip.style.opacity === "0") return;
+      var oe = evt.originalEvent;
+      if (!oe) return;
+      var r = rect();
+      var x = oe.clientX - r.left + 14;
+      var y = oe.clientY - r.top + 14;
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      if (x + tw > r.width) x = oe.clientX - r.left - tw - 14;
+      if (y + th > r.height) y = oe.clientY - r.top - th - 14;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    });
+  }
+})();
+</script>
+</body>
+</html>

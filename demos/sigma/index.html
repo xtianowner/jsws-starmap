@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sigma.js · 绝世无双 · 核心关系图谱</title>
+<!-- 库走 CDN：graphology(图模型) + sigma.js v2 (WebGL 渲染)。
+     ForceAtlas2 改为内联实现（见下方 forceAtlas2Layout），
+     避免 graphology-library 整包 CDN 偶发加载失败导致 layoutForceAtlas2 undefined。 -->
+<script src="https://cdn.jsdelivr.net/npm/graphology@0.25.4/dist/graphology.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sigma@2.4.0/build/sigma.min.js"></script>
+<style>
+  :root{
+    /* 暗色高级感基调：深蓝墨色底，低饱和金属青 + 暖金点缀 */
+    --bg-0:#0a0d14;
+    --bg-1:#0f1320;
+    --bg-2:#161b2c;
+    --line:#222a3d;
+    --txt-0:#e8ecf5;
+    --txt-1:#9aa6bf;
+    --txt-2:#5f6a85;
+    --accent:#c8a86a;       /* 暖金 = 主角强调 */
+    --accent-soft:#e0c590;
+    --shadow:0 18px 50px -18px rgba(0,0,0,.75);
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -8%, rgba(200,168,106,.06), transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(90,140,200,.07), transparent 55%),
+      var(--bg-0);
+    color:var(--txt-0);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 顶部标题栏 ===== */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; gap:18px;
+    padding:16px 26px;
+    background:linear-gradient(180deg, rgba(10,13,20,.92), rgba(10,13,20,.0));
+    pointer-events:none;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px;}
+  .brand .lib{
+    font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--accent-soft); font-weight:600;
+    padding:5px 11px; border:1px solid rgba(200,168,106,.32);
+    border-radius:999px; background:rgba(200,168,106,.05);
+  }
+  .brand h1{
+    margin:0; font-size:20px; font-weight:600; letter-spacing:.04em;
+    color:var(--txt-0);
+  }
+  .brand h1 .sep{color:var(--txt-2); margin:0 8px; font-weight:300;}
+  .brand h1 .sub{color:var(--txt-1); font-weight:400; font-size:18px;}
+
+  /* ===== 图例 ===== */
+  .legend{
+    position:fixed; top:64px; left:26px; z-index:15;
+    display:flex; flex-wrap:wrap; gap:7px 14px;
+    padding:11px 14px; max-width:340px;
+    background:rgba(15,19,32,.72); backdrop-filter:blur(10px);
+    border:1px solid var(--line); border-radius:12px;
+    box-shadow:var(--shadow);
+  }
+  .legend .lg-title{
+    width:100%; font-size:11px; letter-spacing:.16em; color:var(--txt-2);
+    text-transform:uppercase; margin-bottom:2px;
+  }
+  .legend .item{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--txt-1);}
+  .legend .dot{width:11px; height:11px; border-radius:50%; box-shadow:0 0 8px -1px currentColor;}
+  .legend .item.lead{color:var(--accent-soft);}
+  .legend .item.lead .dot{box-shadow:0 0 10px 0 var(--accent); border:1.5px solid #fff;}
+
+  /* ===== 画布 ===== */
+  #graph{position:fixed; inset:0; z-index:1;}
+
+  /* ===== 信息面板 ===== */
+  #panel{
+    position:fixed; top:0; right:0; bottom:0; z-index:18;
+    width:340px; max-width:86vw;
+    padding:78px 22px 22px;
+    background:linear-gradient(180deg, rgba(13,17,28,.96), rgba(11,14,22,.97));
+    border-left:1px solid var(--line);
+    box-shadow:-24px 0 60px -30px rgba(0,0,0,.9);
+    transform:translateX(102%); transition:transform .42s cubic-bezier(.22,.7,.25,1);
+    overflow-y:auto;
+  }
+  #panel.open{transform:translateX(0);}
+  #panel::-webkit-scrollbar{width:8px;}
+  #panel::-webkit-scrollbar-thumb{background:#222a3d; border-radius:8px;}
+  .p-close{
+    position:absolute; top:84px; right:20px; cursor:pointer;
+    width:28px; height:28px; border-radius:8px; border:1px solid var(--line);
+    background:var(--bg-2); color:var(--txt-1); font-size:15px;
+    display:flex; align-items:center; justify-content:center; transition:.2s;
+  }
+  .p-close:hover{color:var(--txt-0); border-color:#3a455f;}
+  .p-name{display:flex; align-items:center; gap:11px; margin-bottom:4px;}
+  .p-name .nm{font-size:25px; font-weight:600; letter-spacing:.03em;}
+  .p-name .star{color:var(--accent); font-size:15px;}
+  .p-tags{display:flex; gap:8px; margin:10px 0 18px;}
+  .tag{
+    font-size:11.5px; padding:4px 10px; border-radius:7px;
+    background:var(--bg-2); border:1px solid var(--line); color:var(--txt-1);
+  }
+  .tag.type{color:var(--txt-0);}
+  .p-stats{display:flex; gap:10px; margin-bottom:20px;}
+  .stat{
+    flex:1; background:var(--bg-1); border:1px solid var(--line);
+    border-radius:10px; padding:12px 13px;
+  }
+  .stat .v{font-size:22px; font-weight:600; color:var(--accent-soft); line-height:1;}
+  .stat .l{font-size:11px; color:var(--txt-2); margin-top:6px; letter-spacing:.05em;}
+  .rel-h{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--txt-2); margin:6px 0 12px; display:flex; align-items:center; gap:9px;
+  }
+  .rel-h::after{content:""; flex:1; height:1px; background:var(--line);}
+  .rel{
+    border:1px solid var(--line); border-radius:11px; padding:12px 13px;
+    margin-bottom:10px; background:var(--bg-1);
+    transition:border-color .2s, background .2s;
+  }
+  .rel:hover{border-color:#33405c; background:var(--bg-2);}
+  .rel .top{display:flex; align-items:center; gap:9px; margin-bottom:6px;}
+  .rel .rtype{
+    font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:6px;
+    color:#0a0d14; white-space:nowrap;
+  }
+  .rel .who{font-size:14.5px; color:var(--txt-0); font-weight:500;}
+  .rel .w{margin-left:auto; font-size:11px; color:var(--txt-2);}
+  .rel .desc{font-size:12.5px; line-height:1.6; color:var(--txt-1);}
+
+  /* ===== 自定义边/节点 hover tooltip ===== */
+  #tip{
+    position:fixed; z-index:30; pointer-events:none; opacity:0;
+    transform:translate(-50%,-118%); transition:opacity .12s;
+    max-width:280px; padding:10px 13px;
+    background:rgba(8,11,18,.97); border:1px solid #33405c; border-radius:10px;
+    box-shadow:var(--shadow); font-size:12.5px; line-height:1.55;
+  }
+  #tip .tt{font-weight:600; margin-bottom:3px;}
+  #tip .tt .badge{
+    display:inline-block; font-size:11px; padding:1px 7px; border-radius:5px;
+    color:#0a0d14; margin-right:7px;
+  }
+  #tip .td{color:var(--txt-1);}
+
+  /* ===== 底部提示 + 控制 ===== */
+  .hint{
+    position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:12;
+    font-size:12px; color:var(--txt-2); letter-spacing:.05em;
+    padding:7px 16px; background:rgba(15,19,32,.55); border:1px solid var(--line);
+    border-radius:999px; backdrop-filter:blur(6px);
+  }
+  .hint b{color:var(--txt-1); font-weight:500;}
+  #loading{
+    position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+    background:var(--bg-0); color:var(--txt-1); font-size:14px; letter-spacing:.1em;
+    transition:opacity .5s; flex-direction:column; gap:14px;
+  }
+  #loading .ring{
+    width:30px; height:30px; border:2.5px solid var(--line);
+    border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="lib">Sigma.js · WebGL</span>
+    <h1>绝世无双<span class="sep">·</span><span class="sub">核心关系图谱</span></h1>
+  </div>
+</header>
+
+<div class="legend" id="legend">
+  <span class="lg-title">类型图例</span>
+  <!-- 由 JS 注入 -->
+</div>
+
+<div id="graph"></div>
+
+<div id="tip"><div class="tt"></div><div class="td"></div></div>
+
+<aside id="panel">
+  <div class="p-close" id="pClose">×</div>
+  <div id="panelBody"></div>
+</aside>
+
+<div class="hint"><b>拖拽</b> 平移 · <b>滚轮</b> 缩放 · <b>悬停</b> 看关系 · <b>点击节点</b> 看档案</div>
+
+<div id="loading"><div class="ring"></div><span>正在以 ForceAtlas2 布局关系网络…</span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 类型 → 颜色（暗色高级感：低饱和金属调） ----------
+  var TYPE_COLOR = {
+    person:  "#7fa8d8",   // 冷蓝（普通人物）
+    org:     "#7bd0b0",   // 青绿
+    place:   "#d6b06a",   // 暖砂金
+    item:    "#b98fd8",   // 雅紫
+    concept: "#d88f9a"    // 黛红
+  };
+  var TYPE_LABEL = {
+    person:"人物", org:"组织", place:"地点", item:"物品", concept:"概念"
+  };
+  var LEAD_COLOR = "#c8a86a";   // 主角暖金
+
+  // 关系类型 → 标签底色（用于 tooltip / 面板徽标）
+  var REL_COLOR = {
+    "恋人":"#e08aa0", "亲属":"#d6a86a", "室友":"#7fb6d8", "队友":"#7bd0a8",
+    "朋友":"#8fc7d6", "同学":"#9fb3e0", "对手":"#e09a7a", "情敌":"#d98fbf",
+    "其它":"#8a93a8"
+  };
+  function relColor(t){ return REL_COLOR[t] || "#8a93a8"; }
+
+  var $ = function(s){ return document.querySelector(s); };
+
+  // ---------- 图例注入 ----------
+  (function buildLegend(){
+    var lg = $("#legend");
+    var order = ["person","org","place","item","concept"];
+    order.forEach(function(t){
+      var it = document.createElement("span");
+      it.className = "item";
+      it.innerHTML = '<span class="dot" style="background:'+TYPE_COLOR[t]+';color:'+TYPE_COLOR[t]+'"></span>'+TYPE_LABEL[t];
+      lg.appendChild(it);
+    });
+    var lead = document.createElement("span");
+    lead.className = "item lead";
+    lead.innerHTML = '<span class="dot" style="background:'+LEAD_COLOR+';color:'+LEAD_COLOR+'"></span>主角 · 夏新';
+    lg.appendChild(lead);
+  })();
+
+  // ---------- 读数据并构图 ----------
+  fetch('./demo_data.json')
+    .then(function(r){ if(!r.ok) throw new Error('数据加载失败 '+r.status); return r.json(); })
+    .then(function(data){ render(data); })
+    .catch(function(err){
+      $("#loading").innerHTML = '<span style="color:#e09a7a">加载出错：'+err.message+'</span>';
+      console.error(err);
+    });
+
+  function render(data){
+    var Graph = graphology.Graph;
+    var graph = new Graph({ multi:false, type:"undirected" });
+
+    // value 缩放：sqrt(value) 映射到节点半径
+    var vals = data.nodes.map(function(n){ return n.value || 1; });
+    var vMin = Math.min.apply(null, vals), vMax = Math.max.apply(null, vals);
+    function nodeSize(v, isLead){
+      var t = (Math.sqrt(v) - Math.sqrt(vMin)) / (Math.sqrt(vMax) - Math.sqrt(vMin) || 1);
+      var base = 7 + t * 17;           // 7 ~ 24
+      return isLead ? base * 1.32 + 4 : base;   // 主角进一步放大
+    }
+
+    // 邻接表（用于面板里的关系列表）
+    var adjacency = {};
+    data.nodes.forEach(function(n){ adjacency[n.id] = []; });
+
+    // 初始随机环形布局（再交给 FA2 散开）
+    var N = data.nodes.length, i = 0;
+    data.nodes.forEach(function(n){
+      var isLead = n.importance === "protagonist";
+      var angle = (i / N) * Math.PI * 2;
+      i++;
+      graph.addNode(String(n.id), {
+        label: n.name,
+        x: Math.cos(angle) * (5 + Math.random()*4) + (Math.random()-0.5),
+        y: Math.sin(angle) * (5 + Math.random()*4) + (Math.random()-0.5),
+        size: nodeSize(n.value, isLead),
+        color: isLead ? LEAD_COLOR : (TYPE_COLOR[n.type] || "#8a93a8"),
+        // 自定义字段
+        _name: n.name, _type: n.type, _value: n.value,
+        _mentions: n.mentions, _importance: n.importance, _isLead: isLead
+      });
+    });
+
+    // weight 缩放 → 边粗细
+    var ws = data.links.map(function(l){ return l.weight || 1; });
+    var wMin = Math.min.apply(null, ws), wMax = Math.max.apply(null, ws);
+    function edgeSize(w){
+      var t = (w - wMin) / (wMax - wMin || 1);
+      return 0.8 + t * 6;   // 0.8 ~ 6.8
+    }
+
+    data.links.forEach(function(l){
+      var s = String(l.source), t = String(l.target);
+      if(!graph.hasNode(s) || !graph.hasNode(t)) return;
+      var key = graph.addEdge(s, t, {
+        size: edgeSize(l.weight),
+        color: hexA(relColor(l.type), 0.34),
+        _rtype: l.type, _desc: l.desc, _weight: l.weight,
+        _baseColor: hexA(relColor(l.type), 0.34),
+        _hiColor: relColor(l.type)
+      });
+      adjacency[l.source].push({ other:l.target, rtype:l.type, desc:l.desc, weight:l.weight });
+      adjacency[l.target].push({ other:l.source, rtype:l.type, desc:l.desc, weight:l.weight });
+    });
+
+    // ---------- ForceAtlas2 风格力导向布局（内联实现，迭代散开） ----------
+    // 节点已带随机初始 x/y（上方环形+抖动），力导向把它们真正铺开。
+    forceAtlas2Layout(graph, {
+      iterations: 500,
+      gravity: 1.1,
+      scalingRatio: 14,   // 斥力强度
+      slowDown: 7,        // 阻尼：越大越慢越稳
+      adjustSizes: true   // 用节点 size 做防重叠
+    });
+
+    // ---------- 渲染 Sigma (WebGL) ----------
+    var container = $("#graph");
+    var renderer = new Sigma(graph, container, {
+      minCameraRatio: 0.18,
+      maxCameraRatio: 2.6,
+      labelFont: '"PingFang SC","Microsoft YaHei",sans-serif',
+      labelColor: { color: "#e8ecf5" },
+      labelSize: 13,
+      labelWeight: "600",
+      labelDensity: 1.2,
+      labelGridCellSize: 70,
+      labelRenderedSizeThreshold: 1,
+      defaultEdgeColor: "#2a3347",
+      enableEdgeHoverEvents: true,
+      // 让标签始终铺展（人物少）
+      renderLabels: true
+    });
+
+    // 主角标签更大更亮：用 reducer
+    renderer.setSetting("nodeReducer", function(node, attr){
+      var res = Object.assign({}, attr);
+      if(attr._isLead){
+        res.label = "★ " + attr.label;
+        res.zIndex = 10;
+      }
+      if(highlightNodes && !highlightNodes[node]){
+        res.color = hexA(attr.color, 0.22);
+        res.label = "";
+      }
+      return res;
+    });
+    renderer.setSetting("edgeReducer", function(edge, attr){
+      var res = Object.assign({}, attr);
+      if(highlightEdges){
+        if(highlightEdges[edge]){
+          res.color = attr._hiColor;
+          res.size = attr.size * 1.15;
+          res.zIndex = 5;
+        } else {
+          res.color = hexA(attr._baseColor, 0.18);
+        }
+      }
+      return res;
+    });
+
+    // ---------- 交互：高亮态 ----------
+    var highlightNodes = null;   // null = 全亮；否则 {nodeKey:true}
+    var highlightEdges = null;
+
+    function setHighlight(centerId){
+      if(centerId == null){
+        highlightNodes = null; highlightEdges = null;
+        renderer.refresh(); return;
+      }
+      var c = String(centerId);
+      highlightNodes = {}; highlightEdges = {};
+      highlightNodes[c] = true;
+      graph.forEachEdge(function(edge, attr, src, tgt){
+        if(src === c || tgt === c){
+          highlightEdges[edge] = true;
+          highlightNodes[src] = true; highlightNodes[tgt] = true;
+        }
+      });
+      renderer.refresh();
+    }
+
+    // ---------- 悬停节点 ----------
+    var tip = $("#tip");
+    renderer.on("enterNode", function(e){
+      var a = graph.getNodeAttributes(e.node);
+      setHighlight(e.node);
+      container.style.cursor = "pointer";
+      showTip(
+        '<span class="badge" style="background:'+a.color+'">'+(a._isLead?'主角':TYPE_LABEL[a._type]||'人物')+'</span>'+a._name,
+        '台词 '+a._value+' 句 · 提及 '+a._mentions+' 次',
+        e.event
+      );
+    });
+    renderer.on("leaveNode", function(){
+      if(!pinnedNode){ setHighlight(null); }
+      container.style.cursor = "default";
+      hideTip();
+    });
+    renderer.on("moveBody", function(){ hideTip(); });
+
+    // ---------- 悬停边：显示关系类型 + desc ----------
+    renderer.on("enterEdge", function(e){
+      var a = graph.getEdgeAttributes(e.edge);
+      var ext = graph.extremities(e.edge);
+      var nA = graph.getNodeAttributes(ext[0])._name;
+      var nB = graph.getNodeAttributes(ext[1])._name;
+      container.style.cursor = "help";
+      showTip(
+        '<span class="badge" style="background:'+a._hiColor+'">'+a._rtype+'</span>'+nA+' &nbsp;—&nbsp; '+nB,
+        a._desc + '　〔权重 '+a._weight+'〕',
+        e.event
+      );
+    });
+    renderer.on("leaveEdge", function(){ container.style.cursor="default"; hideTip(); });
+
+    function showTip(title, desc, ev){
+      tip.querySelector(".tt").innerHTML = title;
+      tip.querySelector(".td").textContent = desc;
+      var x = (ev && ev.x != null) ? ev.x : (ev && ev.clientX) || 0;
+      var y = (ev && ev.y != null) ? ev.y : (ev && ev.clientY) || 0;
+      tip.style.left = x + "px";
+      tip.style.top  = y + "px";
+      tip.style.opacity = 1;
+    }
+    function hideTip(){ tip.style.opacity = 0; }
+
+    // ---------- 点击节点 → 信息面板 ----------
+    var pinnedNode = null;
+    renderer.on("clickNode", function(e){
+      pinnedNode = e.node;
+      setHighlight(e.node);
+      openPanel(e.node);
+    });
+    renderer.on("clickStage", function(){
+      pinnedNode = null;
+      setHighlight(null);
+      closePanel();
+    });
+
+    var panel = $("#panel"), panelBody = $("#panelBody");
+    function openPanel(nodeKey){
+      var a = graph.getNodeAttributes(nodeKey);
+      var id = parseInt(nodeKey, 10);
+      var rels = (adjacency[id] || []).slice().sort(function(x,y){ return y.weight - x.weight; });
+
+      var nameById = {};
+      data.nodes.forEach(function(n){ nameById[n.id] = n; });
+
+      var html = '';
+      html += '<div class="p-name"><span class="nm">'+a._name+'</span>'+
+              (a._isLead?'<span class="star">★ 主角</span>':'')+'</div>';
+      html += '<div class="p-tags">'+
+              '<span class="tag type">'+(TYPE_LABEL[a._type]||a._type)+'</span>'+
+              '<span class="tag">'+(a._importance==='protagonist'?'核心主角':(a._importance==='major'?'重要角色':'次要角色'))+'</span>'+
+              '</div>';
+      html += '<div class="p-stats">'+
+              '<div class="stat"><div class="v">'+a._value+'</div><div class="l">台词数</div></div>'+
+              '<div class="stat"><div class="v">'+a._mentions+'</div><div class="l">被提及</div></div>'+
+              '<div class="stat"><div class="v">'+rels.length+'</div><div class="l">关系数</div></div>'+
+              '</div>';
+      html += '<div class="rel-h">关系网络</div>';
+      if(rels.length === 0){
+        html += '<div class="rel"><div class="desc">暂无关系记录。</div></div>';
+      } else {
+        rels.forEach(function(r){
+          var other = nameById[r.other];
+          var oname = other ? other.name : ('#'+r.other);
+          html += '<div class="rel">'+
+                    '<div class="top">'+
+                      '<span class="rtype" style="background:'+relColor(r.rtype)+'">'+r.rtype+'</span>'+
+                      '<span class="who">'+oname+'</span>'+
+                      '<span class="w">权重 '+r.weight+'</span>'+
+                    '</div>'+
+                    '<div class="desc">'+r.desc+'</div>'+
+                  '</div>';
+        });
+      }
+      panelBody.innerHTML = html;
+      panel.classList.add("open");
+    }
+    function closePanel(){ panel.classList.remove("open"); }
+    $("#pClose").addEventListener("click", function(){
+      pinnedNode = null; setHighlight(null); closePanel();
+    });
+
+    // 默认聚焦主角，居中相机
+    renderer.getCamera().animatedReset();
+
+    // 收起 loading
+    var ld = $("#loading");
+    ld.style.opacity = 0;
+    setTimeout(function(){ ld.style.display = "none"; }, 520);
+
+    window.addEventListener("resize", function(){ renderer.refresh(); });
+  }
+
+  // ---------- ForceAtlas2 风格力导向布局（无外部依赖） ----------
+  // 经典 FA2 思想的精简版：节点间 (size 调制) 斥力 + 边吸引力 + 向心重力。
+  // 直接原地修改 graph 节点的 x / y 属性。节点须已带初始坐标（非全 0）。
+  function forceAtlas2Layout(graph, opt){
+    opt = opt || {};
+    var iterations  = opt.iterations  || 400;
+    var gravity     = opt.gravity     != null ? opt.gravity     : 1;
+    var scaling     = opt.scalingRatio!= null ? opt.scalingRatio : 10; // 斥力系数
+    var slowDown    = opt.slowDown    || 1;
+    var adjustSizes = !!opt.adjustSizes;
+
+    var nodes = graph.nodes();
+    var n = nodes.length;
+    if(n === 0) return;
+
+    // 收集节点状态
+    var pos = {};   // id -> {x,y,dx,dy,size,mass}
+    nodes.forEach(function(id){
+      var a = graph.getNodeAttributes(id);
+      var deg = graph.degree(id);
+      pos[id] = {
+        x: a.x, y: a.y, dx: 0, dy: 0,
+        size: a.size || 1,
+        mass: 1 + deg   // 度越高质量越大（FA2 行为）
+      };
+    });
+
+    var edges = graph.edges().map(function(e){
+      var ext = graph.extremities(e);
+      return { s: ext[0], t: ext[1], w: graph.getEdgeAttribute(e, "size") || 1 };
+    });
+
+    for(var it = 0; it < iterations; it++){
+      // 清零受力
+      for(var k = 0; k < n; k++){ var p = pos[nodes[k]]; p.dx = 0; p.dy = 0; }
+
+      // 1) 斥力（O(n^2)，11 节点完全够用）
+      for(var i = 0; i < n; i++){
+        var a = pos[nodes[i]];
+        for(var j = i + 1; j < n; j++){
+          var b = pos[nodes[j]];
+          var ddx = a.x - b.x, ddy = a.y - b.y;
+          var dist2 = ddx*ddx + ddy*ddy;
+          var dist = Math.sqrt(dist2) || 0.01;
+          // adjustSizes：把节点半径计入间距，避免重叠
+          var eff = adjustSizes ? Math.max(0.01, dist - (a.size + b.size) * 0.1) : dist;
+          var f = scaling * a.mass * b.mass / (eff * eff);
+          var fx = (ddx / dist) * f, fy = (ddy / dist) * f;
+          a.dx += fx; a.dy += fy;
+          b.dx -= fx; b.dy -= fy;
+        }
+      }
+
+      // 2) 吸引力（沿边，线性，按边权加强）
+      for(var e2 = 0; e2 < edges.length; e2++){
+        var ed = edges[e2];
+        var sa = pos[ed.s], ta = pos[ed.t];
+        var ex = ta.x - sa.x, ey = ta.y - sa.y;
+        var w = Math.sqrt(ed.w) || 1;   // 边粗细影响吸引强度
+        var fax = ex * 0.06 * w, fay = ey * 0.06 * w;
+        sa.dx += fax; sa.dy += fay;
+        ta.dx -= fax; ta.dy -= fay;
+      }
+
+      // 3) 向心重力（防止子团飞散）
+      for(var g = 0; g < n; g++){
+        var pg = pos[nodes[g]];
+        var gd = Math.sqrt(pg.x*pg.x + pg.y*pg.y) || 0.01;
+        var gf = gravity * pg.mass / gd * 0.5;
+        pg.dx -= pg.x / gd * gf;
+        pg.dy -= pg.y / gd * gf;
+      }
+
+      // 4) 应用位移（带阻尼，限制单步最大步长保证稳定）
+      var maxStep = 8;
+      for(var m = 0; m < n; m++){
+        var pm = pos[nodes[m]];
+        var sx = pm.dx / slowDown, sy = pm.dy / slowDown;
+        var sl = Math.sqrt(sx*sx + sy*sy);
+        if(sl > maxStep){ sx = sx / sl * maxStep; sy = sy / sl * maxStep; }
+        pm.x += sx; pm.y += sy;
+      }
+    }
+
+    // 写回 graph
+    nodes.forEach(function(id){
+      var p = pos[id];
+      graph.setNodeAttribute(id, "x", p.x);
+      graph.setNodeAttribute(id, "y", p.y);
+    });
+  }
+
+  // ---------- 工具：hex + alpha ----------
+  function hexA(hex, a){
+    if(!hex) return 'rgba(140,147,168,'+a+')';
+    if(hex[0] !== '#') return hex;
+    var h = hex.replace('#','');
+    if(h.length === 3){ h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
+    var r = parseInt(h.substr(0,2),16),
+        g = parseInt(h.substr(2,2),16),
+        b = parseInt(h.substr(4,2),16);
+    return 'rgba('+r+','+g+','+b+','+a+')';
+  }
+
+})();
+</script>
+</body>
+</html>

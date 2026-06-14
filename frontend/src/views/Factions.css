@@ -1,0 +1,566 @@
+/* ═══════════════════════════════════════════════════════
+   Factions.css — 势力图谱视图
+   design: 沉稳深空暗色 + 霓虹冷调点缀，信息密度高但克制
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 根容器 ── */
+.factions-root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* ── 顶部标题 + 筛选栏 ── */
+.factions-header {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding: 20px 28px 14px;
+  background: linear-gradient(180deg, rgba(5,6,15,0.97) 60%, transparent);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.factions-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.factions-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.factions-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #eaf4ff;
+  text-shadow: 0 0 18px rgba(106,224,255,0.5);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.factions-subtitle {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.factions-count {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+/* ── 筛选按钮组 ── */
+.factions-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 2px;
+}
+
+.ftype-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 4px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.18s;
+  text-transform: uppercase;
+}
+
+.ftype-btn:hover {
+  border-color: var(--btn-accent, var(--cyan));
+  color: var(--btn-accent, var(--cyan));
+  background: rgba(106,224,255,0.06);
+}
+
+.ftype-btn.active {
+  border-color: var(--btn-accent, var(--cyan));
+  color: var(--btn-accent, var(--cyan));
+  background: var(--btn-glow, rgba(106,224,255,0.1));
+  box-shadow: 0 0 8px var(--btn-glow, rgba(106,224,255,0.2));
+}
+
+/* ── 主体区：网格 + 侧板 ── */
+.factions-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.factions-grid-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 24px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.factions-grid-wrap::-webkit-scrollbar {
+  width: 4px;
+}
+.factions-grid-wrap::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 2px;
+}
+
+/* ── 势力卡网格（masonry-like via grid） ── */
+.factions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+/* 大卡：跨 2 列 */
+.faction-card.tier-lg {
+  grid-column: span 2;
+}
+
+/* ── 势力卡片 ── */
+.faction-card {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 14px 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  overflow: hidden;
+}
+
+.faction-card:hover,
+.faction-card.selected {
+  border-color: var(--accent);
+  background: var(--bg-elev);
+  box-shadow: 0 0 16px var(--glow), inset 0 0 30px rgba(0,0,0,0.3);
+}
+
+.faction-card.selected {
+  box-shadow: 0 0 24px var(--glow), 0 0 4px var(--accent);
+}
+
+/* 类型徽标 */
+.fc-type-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: rgba(0,0,0,0.35);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+/* 成员数徽章 */
+.fc-member-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 3px 7px;
+  box-shadow: 0 0 6px var(--glow);
+}
+
+.fc-member-num {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.fc-member-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+/* 势力名 */
+.fc-name {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #eaf4ff;
+  margin-bottom: 4px;
+  padding-right: 52px;
+  line-height: 1.3;
+  text-shadow: 0 0 8px var(--glow);
+}
+
+.tier-lg .fc-name { font-size: 18px; }
+.tier-sm .fc-name { font-size: 13px; }
+
+/* 章节信息 */
+.fc-chap {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* 摘要 */
+.fc-summary {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+
+  /* 超出截断 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tier-lg .fc-summary { -webkit-line-clamp: 3; }
+.tier-sm .fc-summary { -webkit-line-clamp: 1; }
+
+/* 底部辉光线 */
+.fc-glow-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.faction-card:hover .fc-glow-line,
+.faction-card.selected .fc-glow-line {
+  opacity: 0.8;
+}
+
+/* ── 加载 / 错误 ── */
+.factions-loading,
+.factions-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+
+.factions-error {
+  color: #ef4444;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-spinner.sm {
+  width: 10px;
+  height: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 详情侧板 ── */
+.factions-detail {
+  position: relative;
+  z-index: 5;
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--bg-elev), var(--bg-panel));
+  border-left: 1px solid var(--accent);
+  box-shadow: -4px 0 24px var(--glow);
+  padding: 20px 18px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.factions-detail::-webkit-scrollbar { width: 3px; }
+.factions-detail::-webkit-scrollbar-thumb { background: var(--line); }
+
+.detail-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  line-height: 1;
+  padding: 0;
+}
+
+.detail-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.detail-header {
+  margin-bottom: 14px;
+}
+
+.detail-type-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: rgba(0,0,0,0.4);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.detail-name {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #eaf4ff;
+  text-shadow: 0 0 14px var(--glow);
+  line-height: 1.3;
+  padding-right: 30px;
+  margin-bottom: 6px;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-chap {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.detail-summary {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: rgba(0,0,0,0.25);
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 18px;
+}
+
+.detail-section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── 成员列表 ── */
+.detail-members {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.detail-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--line);
+  transition: border-color 0.15s;
+}
+
+.detail-member:hover {
+  border-color: var(--accent);
+}
+
+/* 重要度颜色 */
+.detail-member.imp-protagonist { border-left: 2px solid var(--gold); }
+.detail-member.imp-major       { border-left: 2px solid var(--cyan); }
+.detail-member.imp-minor       { border-left: 2px solid var(--text-dim); }
+.detail-member.imp-mentioned   { border-left: 2px solid var(--line); opacity: 0.75; }
+
+.dm-imp {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  min-width: 30px;
+}
+
+.detail-member.imp-protagonist .dm-imp { color: var(--gold); }
+.detail-member.imp-major       .dm-imp { color: var(--cyan); }
+
+.dm-name {
+  font-family: -apple-system, 'PingFang SC', system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  flex: 1;
+}
+
+.detail-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 12px 0;
+  letter-spacing: 1px;
+}
+
+.detail-empty {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  padding: 12px 0;
+}
+
+/* ── 势力权重条 ── */
+.detail-power-wrap {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-power-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.detail-power-track {
+  flex: 1;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.detail-power-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), rgba(255,255,255,0.4));
+  border-radius: 2px;
+  box-shadow: 0 0 6px var(--glow);
+  transition: width 0.5s ease;
+}
+
+.detail-power-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  min-width: 28px;
+  text-align: right;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 900px) {
+  .faction-card.tier-lg {
+    grid-column: span 1;
+  }
+
+  .factions-body.has-detail {
+    flex-direction: column;
+  }
+
+  .factions-detail {
+    width: 100%;
+    height: 50%;
+    border-left: none;
+    border-top: 1px solid var(--accent);
+    box-shadow: 0 -4px 24px var(--glow);
+  }
+}
+
+@media (max-width: 600px) {
+  .factions-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .factions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+/* Phase-2 精炼：焦点环 / 动效收敛 */
+.faction-card:focus-visible { outline: 2px solid var(--accent, var(--cyan)); outline-offset: 3px; }
+.ftype-btn:focus-visible, .detail-close:focus-visible, .detail-member:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .faction-card, .ftype-btn, .detail-close, .detail-member { transition: none !important; }
+}

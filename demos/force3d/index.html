@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3d-force-graph · 绝世无双 · 核心关系图谱</title>
+<style>
+  :root{
+    --bg:#05060f;
+    --panel:rgba(14,18,32,.72);
+    --panel-border:rgba(120,150,220,.18);
+    --txt:#e8ecf6;
+    --txt-dim:#8d97b0;
+    --gold:#ffd86b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    color:var(--txt);
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 深空底：CSS 星云渐变（不依赖 three，永远可用），3D 画布叠在其上 */
+  #space{
+    position:fixed;inset:0;z-index:-1;background:var(--bg);
+    background-image:
+      radial-gradient(1200px 900px at 22% 18%, rgba(70,90,160,.18), transparent 60%),
+      radial-gradient(1000px 800px at 82% 78%, rgba(120,70,150,.16), transparent 62%),
+      radial-gradient(900px 700px at 60% 30%, rgba(40,90,110,.12), transparent 60%);
+  }
+  #graph{position:fixed;inset:0;z-index:0;}
+
+  /* 顶部标题条 */
+  #topbar{
+    position:fixed;top:0;left:0;right:0;z-index:10;
+    display:flex;align-items:center;gap:14px;
+    padding:16px 24px;
+    pointer-events:none;
+    background:linear-gradient(180deg,rgba(5,6,15,.82) 0%,rgba(5,6,15,0) 100%);
+  }
+  #topbar .lib{
+    font-size:12px;letter-spacing:1.5px;font-weight:600;
+    color:var(--gold);
+    padding:4px 10px;border:1px solid rgba(255,216,107,.35);border-radius:4px;
+    background:rgba(255,216,107,.06);
+    text-transform:uppercase;
+  }
+  #topbar h1{
+    font-size:17px;font-weight:600;letter-spacing:2px;color:#f2f4fb;
+  }
+  #topbar h1 .dot{color:var(--gold);margin:0 8px;font-weight:400;opacity:.7;}
+  #topbar .sub{font-size:11px;color:var(--txt-dim);letter-spacing:1px;margin-left:auto;}
+
+  /* 图例 */
+  #legend{
+    position:fixed;left:24px;bottom:24px;z-index:10;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:14px 16px;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    min-width:150px;
+  }
+  #legend .title{
+    font-size:11px;letter-spacing:2px;color:var(--txt-dim);
+    margin-bottom:10px;text-transform:uppercase;font-weight:600;
+  }
+  #legend .row{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13px;}
+  #legend .swatch{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 8px currentColor;}
+  #legend .row.hero .swatch{box-shadow:0 0 12px var(--gold);}
+  #legend .hint{margin-top:11px;padding-top:10px;border-top:1px solid var(--panel-border);
+    font-size:11px;color:var(--txt-dim);line-height:1.6;}
+
+  /* 信息面板 */
+  #info{
+    position:fixed;top:64px;right:24px;z-index:10;
+    width:288px;max-height:calc(100vh - 100px);overflow-y:auto;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:12px;
+    padding:18px 18px 16px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+    transform:translateX(20px);opacity:0;pointer-events:none;
+    transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s;
+  }
+  #info.show{transform:translateX(0);opacity:1;pointer-events:auto;}
+  #info .close{
+    position:absolute;top:12px;right:14px;cursor:pointer;
+    color:var(--txt-dim);font-size:18px;line-height:1;border:none;background:none;
+  }
+  #info .close:hover{color:var(--txt);}
+  #info .name{font-size:21px;font-weight:600;letter-spacing:1px;}
+  #info .name.hero{color:var(--gold);text-shadow:0 0 16px rgba(255,216,107,.45);}
+  #info .badge{
+    display:inline-block;font-size:11px;letter-spacing:1px;
+    padding:2px 9px;border-radius:20px;margin-top:8px;
+    border:1px solid currentColor;
+  }
+  #info .stats{display:flex;gap:18px;margin:14px 0 4px;}
+  #info .stats .num{font-size:22px;font-weight:600;letter-spacing:1px;}
+  #info .stats .lab{font-size:10px;color:var(--txt-dim);letter-spacing:1px;margin-top:2px;}
+  #info .rel-title{
+    font-size:11px;letter-spacing:2px;color:var(--txt-dim);
+    margin:16px 0 8px;text-transform:uppercase;font-weight:600;
+    border-top:1px solid var(--panel-border);padding-top:14px;
+  }
+  #info .rel{
+    margin:8px 0;padding:8px 10px;border-radius:8px;
+    background:rgba(255,255,255,.025);
+    border-left:3px solid var(--txt-dim);
+  }
+  #info .rel .head{display:flex;align-items:baseline;gap:8px;}
+  #info .rel .other{font-size:14px;font-weight:600;}
+  #info .rel .kind{font-size:11px;padding:1px 7px;border-radius:12px;
+    background:rgba(255,255,255,.08);letter-spacing:.5px;}
+  #info .rel .desc{font-size:12px;color:var(--txt-dim);line-height:1.55;margin-top:5px;}
+
+  #loading{
+    position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:14px;background:var(--bg);color:var(--txt-dim);
+    font-size:13px;letter-spacing:2px;transition:opacity .5s;
+  }
+  #loading .ring{
+    width:34px;height:34px;border:2px solid rgba(255,216,107,.18);
+    border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* 滚动条 */
+  #info::-webkit-scrollbar{width:6px;}
+  #info::-webkit-scrollbar-thumb{background:rgba(120,150,220,.25);border-radius:3px;}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<div id="graph"></div>
+
+<div id="topbar">
+  <span class="lib">3d-force-graph</span>
+  <h1>绝世无双<span class="dot">·</span>核心关系图谱</h1>
+  <span class="sub">three.js · 3D 力导向 · 深空星图</span>
+</div>
+
+<div id="legend">
+  <div class="title">类型图例</div>
+  <div class="row hero" data-c="hero"><span class="swatch" style="background:#ffd86b;color:#ffd86b"></span>主角 · 夏新</div>
+  <div class="row" data-c="person"><span class="swatch" style="background:#5fa8ff;color:#5fa8ff"></span>人物</div>
+  <div class="row" data-c="org"><span class="swatch" style="background:#9d7bff;color:#9d7bff"></span>组织</div>
+  <div class="row" data-c="place"><span class="swatch" style="background:#46d6b8;color:#46d6b8"></span>地点</div>
+  <div class="row" data-c="item"><span class="swatch" style="background:#ff8f6b;color:#ff8f6b"></span>物品</div>
+  <div class="row" data-c="concept"><span class="swatch" style="background:#d98fd6;color:#d98fd6"></span>概念</div>
+  <div class="hint">拖拽旋转 · 滚轮缩放<br/>悬停看关系 · 点击看详情</div>
+</div>
+
+<div id="info">
+  <button class="close" aria-label="关闭">&times;</button>
+  <div id="info-body"></div>
+</div>
+
+<div id="loading"><div class="ring"></div><span>正在点亮星图…</span></div>
+
+<!-- 稳健 UMD 单脚本：自带 three，暴露全局 ForceGraph3D -->
+<script src="https://unpkg.com/3d-force-graph"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- 配色：沉稳暗色高级感（非霓虹）----
+  var HERO_COLOR = '#ffd86b';
+  var TYPE_COLOR = {
+    person:  '#5fa8ff',
+    org:     '#9d7bff',
+    place:   '#46d6b8',
+    item:    '#ff8f6b',
+    concept: '#d98fd6'
+  };
+  // 关系类型 -> 边颜色（柔和、克制）
+  var LINK_COLOR = {
+    '恋人': '#ff6f9c',
+    '亲属': '#ffd86b',
+    '室友': '#7fd8ff',
+    '队友': '#6ee7a8',
+    '对手': '#ff7a6b',
+    '情敌': '#ff5e8a',
+    '朋友': '#8aa8ff',
+    '同学': '#b69bff',
+    '其它': '#5a6a86'
+  };
+  function linkColor(t){ return LINK_COLOR[t] || '#5a6a86'; }
+  function nodeColor(n){ return n.importance === 'protagonist' ? HERO_COLOR : (TYPE_COLOR[n.type] || '#9aa6c0'); }
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  function fail(msg){
+    var l = document.getElementById('loading');
+    if (l) l.innerHTML = '<span style="color:#ff7a6b">' + (msg || '星图加载失败，请检查网络/CDN 与 demo_data.json') + '</span>';
+  }
+
+  // UMD 脚本是否加载成功
+  if (typeof ForceGraph3D === 'undefined') {
+    fail('星图加载失败：3d-force-graph CDN 未加载（检查网络/CDN）');
+    return;
+  }
+
+  fetch('./demo_data.json')
+    .then(function (r) {
+      if (!r.ok) throw new Error('demo_data.json HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      boot(data);
+    })
+    .catch(function (err) {
+      console.error(err);
+      fail();
+    });
+
+  function boot(data) {
+    // 节点尺寸 ∝ sqrt(value)（台词数）
+    var vals = data.nodes.map(function (n) { return n.value || 1; });
+    var vMax = Math.max.apply(null, vals) || 1;
+    data.nodes.forEach(function (n) {
+      var base = Math.sqrt((n.value || 1) / vMax); // 0..1
+      n.__val = 1.5 + base * 9;                     // nodeVal（体积权重）
+      n.__radius = 4 + base * 9;
+      if (n.importance === 'protagonist') {
+        n.__val *= 1.8;
+        n.__radius *= 1.3;
+      }
+    });
+
+    // 权重范围（用于线宽/粒子归一化）
+    var wMax = Math.max.apply(null, data.links.map(function (l) { return l.weight || 1; })) || 1;
+
+    // 预建：每个节点的关系列表（用于信息面板）
+    var idMap = new Map(data.nodes.map(function (n) { return [n.id, n]; }));
+    var relOf = new Map(data.nodes.map(function (n) { return [n.id, []]; }));
+    data.links.forEach(function (l) {
+      var s = (typeof l.source === 'object') ? l.source.id : l.source;
+      var t = (typeof l.target === 'object') ? l.target.id : l.target;
+      var rs = relOf.get(s), rt = relOf.get(t);
+      if (rs) rs.push({ other: idMap.get(t), type: l.type, desc: l.desc, weight: l.weight });
+      if (rt) rt.push({ other: idMap.get(s), type: l.type, desc: l.desc, weight: l.weight });
+    });
+
+    var elem = document.getElementById('graph');
+    var Graph = ForceGraph3D(elem)
+      // 透明画布，让底层 CSS 星云渐变透出 -> 深空质感且不依赖 three 后处理
+      .backgroundColor('rgba(5,6,15,0)')
+      .showNavInfo(false)
+      .graphData(data)
+      .nodeId('id')
+      .nodeVal('__val')
+      .nodeColor(nodeColor)
+      .nodeOpacity(0.92)
+      .nodeResolution(20)
+      .nodeRelSize(4)
+      // 中文名 tooltip（3d-force-graph 自带 label，HTML 可控样式）
+      .nodeLabel(function (n) {
+        return '<div style="font-family:\'PingFang SC\',\'Microsoft YaHei\',sans-serif;font-weight:600;color:' +
+          nodeColor(n) + ';font-size:14px;text-shadow:0 1px 4px #000">' + esc(n.name) + '</div>';
+      })
+      // 连线：粗细 ∝ weight，颜色按关系类型，hover 显示「关系类型 + desc」
+      .linkColor(function (l) { return linkColor(l.type); })
+      .linkWidth(function (l) { return 0.4 + ((l.weight || 1) / wMax) * 2.4; })
+      .linkOpacity(0.55)
+      .linkLabel(function (l) {
+        var s = idMap.get((typeof l.source === 'object') ? l.source.id : l.source);
+        var t = idMap.get((typeof l.target === 'object') ? l.target.id : l.target);
+        var c = linkColor(l.type);
+        var sName = s ? s.name : '?';
+        var tName = t ? t.name : '?';
+        return '<div style="font-family:\'PingFang SC\',\'Microsoft YaHei\',sans-serif;max-width:260px;padding:8px 11px;background:rgba(10,14,26,.92);border:1px solid ' + c + '55;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)">' +
+          '<div style="font-size:13px;font-weight:600;color:#e8ecf6">' + esc(sName) + ' <span style="color:#6a7693">—</span> ' + esc(tName) + '</div>' +
+          '<div style="display:inline-block;margin:6px 0 5px;font-size:11px;padding:1px 8px;border-radius:12px;background:' + c + '22;color:' + c + ';border:1px solid ' + c + '55">' + esc(l.type) + '</div>' +
+          (l.desc ? '<div style="font-size:11.5px;color:#9aa6c0;line-height:1.5">' + esc(l.desc) + '</div>' : '') +
+          '</div>';
+      })
+      // 沿边流动的粒子，强化能量感
+      .linkDirectionalParticles(function (l) { return Math.min(4, Math.round((l.weight || 1) / (wMax / 3.5))); })
+      .linkDirectionalParticleWidth(1.1)
+      .linkDirectionalParticleSpeed(function (l) { return 0.002 + ((l.weight || 1) / wMax) * 0.004; })
+      .linkDirectionalParticleColor(function (l) { return linkColor(l.type); })
+      .onNodeClick(function (n) { focusNode(n); })
+      .onNodeHover(function (n) { elem.style.cursor = n ? 'pointer' : 'grab'; })
+      .onBackgroundClick(hidePanel);
+
+    // 主角突出：体积已 *1.8 + 金色；若能拿到 three 再叠发光球（拿不到则降级，base 已够显眼）
+    tryHeroGlow(Graph);
+
+    // 力导向：让节点充分散开、不堆叠
+    if (Graph.d3Force('charge')) Graph.d3Force('charge').strength(-220);
+    if (Graph.d3Force('link')) Graph.d3Force('link').distance(function (l) {
+      var w = Math.min(wMax, l.weight || 1);
+      return 60 + (wMax - w) * (60 / wMax);
+    });
+    if (Graph.d3Force('center')) Graph.d3Force('center').strength(0.05);
+
+    // 初始视角缓推近到主角
+    setTimeout(function () {
+      var hero = data.nodes.find(function (n) { return n.importance === 'protagonist'; });
+      if (hero) focusNode(hero, 1400, false);
+    }, 600);
+
+    // 隐藏 loading
+    var loading = document.getElementById('loading');
+    setTimeout(function () {
+      if (!loading) return;
+      loading.style.opacity = '0';
+      setTimeout(function () { if (loading.parentNode) loading.remove(); }, 500);
+    }, 700);
+
+    // ---------- 交互：聚焦 + 信息面板 ----------
+    function focusNode(node, ms, showInfo) {
+      ms = (ms === undefined) ? 900 : ms;
+      showInfo = (showInfo === undefined) ? true : showInfo;
+      var dist = 90 + node.__radius * 6;
+      var r = Math.hypot(node.x || 0, node.y || 0, node.z || 0) || 1;
+      var k = (r + dist) / r;
+      Graph.cameraPosition(
+        { x: (node.x || 0) * k, y: (node.y || 0) * k, z: (node.z || 0) * k },
+        node, ms
+      );
+      if (showInfo) showPanel(node);
+    }
+
+    function showPanel(node) {
+      var isHero = node.importance === 'protagonist';
+      var col = nodeColor(node);
+      var typeLabelMap = { person:'人物', org:'组织', place:'地点', item:'物品', concept:'概念' };
+      var impMap = { protagonist:'主角', major:'重要', minor:'次要' };
+      var rels = (relOf.get(node.id) || []).slice().sort(function (a, b) { return (b.weight || 0) - (a.weight || 0); });
+
+      var relHtml = rels.map(function (r) {
+        var c = linkColor(r.type);
+        var otherName = r.other ? r.other.name : '—';
+        var otherCol = (r.other && r.other.importance === 'protagonist') ? HERO_COLOR : '#e8ecf6';
+        return '<div class="rel" style="border-left-color:' + c + '">' +
+          '<div class="head">' +
+            '<span class="other" style="color:' + otherCol + '">' + esc(otherName) + '</span>' +
+            '<span class="kind" style="background:' + c + '22;color:' + c + '">' + esc(r.type) + '</span>' +
+          '</div>' +
+          (r.desc ? '<div class="desc">' + esc(r.desc) + '</div>' : '') +
+        '</div>';
+      }).join('');
+
+      document.getElementById('info-body').innerHTML =
+        '<div class="name ' + (isHero ? 'hero' : '') + '">' + esc(node.name) + '</div>' +
+        '<span class="badge" style="color:' + col + '">' + (typeLabelMap[node.type] || node.type) + ' · ' + (impMap[node.importance] || node.importance) + '</span>' +
+        '<div class="stats">' +
+          '<div><div class="num" style="color:' + col + '">' + (node.value != null ? node.value : '-') + '</div><div class="lab">台词数</div></div>' +
+          '<div><div class="num">' + (node.mentions != null ? node.mentions : '-') + '</div><div class="lab">提及数</div></div>' +
+          '<div><div class="num">' + rels.length + '</div><div class="lab">关系数</div></div>' +
+        '</div>' +
+        '<div class="rel-title">关系网络 · ' + rels.length + '</div>' +
+        (relHtml || '<div class="desc" style="color:#6a7693">暂无关系记录</div>');
+      document.getElementById('info').classList.add('show');
+    }
+
+    function hidePanel() { document.getElementById('info').classList.remove('show'); }
+    document.querySelector('#info .close').addEventListener('click', hidePanel);
+
+    // 图例点击：按类型/主角聚焦
+    document.querySelectorAll('#legend .row').forEach(function (row) {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', function () {
+        var c = row.dataset.c;
+        var target;
+        if (c === 'hero') {
+          target = data.nodes.find(function (n) { return n.importance === 'protagonist'; });
+        } else {
+          target = data.nodes.filter(function (n) { return n.type === c && n.importance !== 'protagonist'; })
+            .sort(function (a, b) { return (b.value || 0) - (a.value || 0); })[0];
+        }
+        if (target) focusNode(target);
+      });
+    });
+
+    // 主角发光球（可选增强）：3d-force-graph UMD 自带 three 但不暴露其命名空间，
+    // 仅当页面另行提供全局 window.THREE（匹配版本）时才叠加；否则降级——
+    // 主角已靠「体积 *1.8 + 金色」明显突出，base 视觉完全可用。
+    function tryHeroGlow(G) {
+      try {
+        var T = (typeof window.THREE !== 'undefined' && window.THREE.SphereGeometry) ? window.THREE : null;
+        if (!T) return; // 降级：不加发光球
+        G.nodeThreeObjectExtend(true)
+         .nodeThreeObject(function (n) {
+            if (n.importance !== 'protagonist') return null;
+            var glowGeo = new T.SphereGeometry(n.__radius * 1.4, 20, 20);
+            var glowMat = new T.MeshBasicMaterial({ color: 0xffd86b, transparent: true, opacity: 0.13 });
+            return new T.Mesh(glowGeo, glowMat);
+         });
+      } catch (e) { /* 降级：不加发光球 */ }
+    }
+  }
+})();
+</script>
+</body>
+</html>

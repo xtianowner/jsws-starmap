@@ -1,0 +1,12 @@
+# jsws 向量检索微服务（conda jsws-vec / Python 3.11）
+# 启动：cd backend && uvicorn jsws.vec_service:app --port 8001
+# 需先备好 bge-m3 模型并重建 Chroma 向量库（见 docs/env.md、docs/DEV-GUIDE.md）。
+# 该服务为可选项：未启动时后端静默降级为「结构化 + 全文」两路检索。
+fastapi==0.136.3
+uvicorn[standard]==0.49.0
+chromadb==1.5.9
+sentence-transformers==3.0.1
+transformers==4.44.2
+torch==2.12.0
+modelscope==1.37.1
+numpy==2.4.6

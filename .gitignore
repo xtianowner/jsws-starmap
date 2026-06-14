@@ -1,0 +1,34 @@
+# ===== 密钥 · 绝不提交 =====
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.venv/
+
+# ===== Node / 前端 =====
+node_modules/
+frontend/dist/
+
+# ===== 大体积 · 超 GitHub 100M 上限或可再生（克隆者自备 / 重建）=====
+backend/data/models/         # bge-m3 权重 4.3G，按 docs/env.md 自行下载
+backend/data/chroma/         # 向量库 318M（含单文件 221M 超限），自行重建
+backend/data/audit/          # 抽取审计日志（内部过程产物）
+backend/data/batches/        # LLM 批处理请求/响应缓存（内部）
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/data/*.db.bak-*      # DB 备份快照
+
+# ===== 运行期日志 / 中间件产物 =====
+00TEM/AgentBus/artifacts/*
+!00TEM/AgentBus/artifacts/.gitkeep
+*.log
+.DS_Store
+
+# 注：全量知识库 backend/data/jsws.db 与原始语料 backend/data/all.txt 已纳入版本库（开箱即用），故未在此忽略。

@@ -1,0 +1,668 @@
+/* ── Wiki.css — 世界观百科档案库 ─────────────────────────── */
+
+.wiki-root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* ── 顶部 Header ── */
+.wiki-header {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(10,15,30,0.96) 0%, rgba(5,6,15,0.85) 100%);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 5;
+}
+
+.wiki-header-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 24px 28px 18px;
+}
+
+.wiki-header-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--magenta);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  opacity: 0.85;
+}
+
+.wiki-header-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  color: #eaf4ff;
+  margin: 0 0 8px;
+  line-height: 1.25;
+  text-shadow: 0 0 24px rgba(106,224,255,0.3);
+  letter-spacing: 2px;
+}
+
+.wiki-header-sub {
+  display: block;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--cyan);
+  letter-spacing: 4px;
+  font-weight: 500;
+  margin-top: 2px;
+  opacity: 0.8;
+}
+
+.wiki-header-lore {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin: 0;
+  max-width: 440px;
+}
+
+/* 统计栏 */
+.wiki-stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-left: auto;
+  flex-shrink: 0;
+  background: rgba(17,26,44,0.7);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 20px;
+}
+
+.wiki-stat {
+  text-align: center;
+  padding: 0 18px;
+}
+
+.wiki-stat-val {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255,216,107,0.4);
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.wiki-stat-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.wiki-stat-div {
+  width: 1px;
+  height: 32px;
+  background: var(--line);
+}
+
+/* ── 主体布局 ── */
+.wiki-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── 左侧目录 ── */
+.wiki-sidebar {
+  width: 148px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: rgba(10,15,30,0.82);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 0;
+  overflow-y: auto;
+}
+
+.wiki-sidebar-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  padding: 0 14px 10px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+
+.wiki-cat-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.wiki-cat-item:hover {
+  background: rgba(106,224,255,0.04);
+  color: var(--text);
+}
+
+.wiki-cat-item--active {
+  background: linear-gradient(90deg, rgba(106,224,255,0.1), transparent);
+  border-left-color: var(--cat-color, var(--cyan));
+  color: #eaf4ff;
+}
+
+.wiki-cat-icon {
+  font-size: 12px;
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+}
+
+.wiki-cat-name {
+  font-size: 12px;
+  flex: 1;
+  letter-spacing: 0.5px;
+}
+
+.wiki-cat-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  background: rgba(255,255,255,0.05);
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.wiki-cat-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 6px 14px;
+}
+
+.wiki-cat-spacer {
+  flex: 1;
+}
+
+.wiki-sidebar-note {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  padding: 12px 14px;
+  line-height: 1.7;
+  opacity: 0.6;
+  border-top: 1px solid var(--line);
+}
+
+/* ── 右侧主内容 ── */
+.wiki-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 搜索行 */
+.wiki-search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10,15,30,0.6);
+  flex-shrink: 0;
+}
+
+.wiki-search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+}
+
+.wiki-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.wiki-search {
+  width: 100%;
+  background: rgba(17,26,44,0.8);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 32px 7px 30px;
+  outline: none;
+  transition: border-color 0.15s;
+  letter-spacing: 0.5px;
+}
+
+.wiki-search::placeholder {
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+
+.wiki-search:focus {
+  border-color: rgba(106,224,255,0.4);
+  box-shadow: 0 0 0 2px rgba(106,224,255,0.08);
+}
+
+.wiki-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 2px 4px;
+  transition: color 0.15s;
+}
+
+.wiki-search-clear:hover {
+  color: var(--text);
+}
+
+.wiki-result-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.wiki-result-num {
+  color: var(--cyan);
+  font-weight: 600;
+  margin-right: 3px;
+}
+
+/* 条目列表 */
+.wiki-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.wiki-list::-webkit-scrollbar { width: 4px; }
+.wiki-list::-webkit-scrollbar-track { background: transparent; }
+.wiki-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+.wiki-list::-webkit-scrollbar-thumb:hover { background: rgba(106,224,255,0.2); }
+
+/* 单条条目行 */
+.wiki-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(28,39,64,0.5);
+  transition: background 0.12s;
+  position: relative;
+}
+
+.wiki-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.wiki-row:hover {
+  background: rgba(106,224,255,0.04);
+}
+
+.wiki-row:hover::before {
+  background: rgba(106,224,255,0.3);
+}
+
+.wiki-row--active {
+  background: rgba(106,224,255,0.07);
+}
+
+.wiki-row--active::before {
+  background: var(--cyan);
+  box-shadow: 0 0 6px rgba(106,224,255,0.5);
+}
+
+.wiki-row-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiki-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wiki-row-summary {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wiki-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wiki-row-mentions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 40px;
+}
+
+.wiki-mentions-num {
+  font-family: var(--display);
+  font-size: 13px;
+  color: var(--magenta);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(232,121,249,0.4);
+}
+
+.wiki-mentions-lbl {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.wiki-row-members {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 36px;
+}
+
+.wiki-members-num {
+  font-family: var(--display);
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wiki-members-lbl {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* 类型徽标 */
+.wiki-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--badge-color, var(--text-dim));
+  background: color-mix(in srgb, var(--badge-color, var(--text-dim)) 10%, transparent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wiki-badge-icon {
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+/* 展开详情面板 */
+.wiki-detail-panel {
+  background: linear-gradient(135deg, rgba(17,26,44,0.98), rgba(10,15,30,0.98));
+  border: 1px solid rgba(106,224,255,0.18);
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 6px 6px 0;
+  margin: 2px 16px 2px 20px;
+  padding: 16px 20px;
+  position: relative;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 20px rgba(106,224,255,0.05);
+}
+
+.wiki-detail-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 3px;
+  transition: all 0.15s;
+  letter-spacing: 1px;
+}
+
+.wiki-detail-close:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.wiki-detail-loading,
+.wiki-detail-err {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 8px 0;
+}
+
+.wiki-detail-err {
+  color: #ef4444;
+}
+
+.wiki-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-right: 72px;
+}
+
+.wiki-detail-name {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  color: #eaf4ff;
+  letter-spacing: 2px;
+  text-shadow: 0 0 16px rgba(106,224,255,0.25);
+}
+
+.wiki-detail-summary {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.wiki-detail-members {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.wiki-detail-members-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.wiki-count {
+  color: var(--cyan);
+  margin-left: 4px;
+}
+
+.wiki-members-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wiki-member-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.03);
+  transition: border-color 0.12s;
+}
+
+.wiki-member-chip:hover {
+  border-color: rgba(106,224,255,0.25);
+}
+
+.wiki-member-chip.wiki-imp-protagonist {
+  border-color: rgba(255,216,107,0.35);
+  background: rgba(255,216,107,0.06);
+}
+
+.wiki-member-chip.wiki-imp-major {
+  border-color: rgba(106,224,255,0.2);
+}
+
+.wiki-member-name {
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.wiki-member-imp {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.wiki-imp-protagonist .wiki-member-imp {
+  color: var(--gold);
+}
+
+.wiki-imp-major .wiki-member-imp {
+  color: var(--cyan);
+}
+
+/* 加载/空状态 */
+.wiki-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 200px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+.wiki-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: wiki-spin 0.8s linear infinite;
+}
+
+@keyframes wiki-spin {
+  to { transform: rotate(360deg); }
+}
+
+.wiki-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+.wiki-empty-icon {
+  font-size: 28px;
+  opacity: 0.3;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 700px) {
+  .wiki-header-inner {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .wiki-stats-bar {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-around;
+  }
+  .wiki-sidebar {
+    width: 112px;
+  }
+  .wiki-cat-name {
+    font-size: 11px;
+  }
+  .wiki-row-mentions {
+    display: none;
+  }
+}
+
+/* Phase-2 精炼：焦点环 / 动效收敛 */
+.wiki-row:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.wiki-cat-item:focus-visible, .wiki-search-clear:focus-visible, .wiki-detail-close:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .wiki-row, .wiki-cat-item, .wiki-search-clear, .wiki-detail-close { transition: none; }
+}
